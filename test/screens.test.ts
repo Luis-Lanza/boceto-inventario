@@ -38,6 +38,8 @@ test("every screen renders real seeded data without an unregistered command", as
     render(createElement(App));
     await waitFor(() => screen.getByRole("button", { name: "Métricas" }), { timeout: 5000 });
     await waitFor(() => assert.match(document.body.textContent ?? "", /Total efectivo/), { timeout: 5000 });
+    const brand = document.querySelector("[data-ui-shell-identity]");
+    assert.equal(brand?.textContent?.trim(), "SPELLWARE", "the sidebar shows the demo brand");
 
     const user = userEvent.setup();
     for (const label of NAV) {

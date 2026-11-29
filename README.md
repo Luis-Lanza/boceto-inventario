@@ -8,6 +8,8 @@ hay backend, no hay base de datos y nada de lo que se haga queda guardado.
   interfaz es el de Velay, sin reescribir.
 - Lo único que cambia es la capa nativa: la app de escritorio habla con Rust/SQLite por
   IPC de Tauri, y acá esa misma frontera responde desde un almacén en memoria.
+- La marca de la barra lateral dice **SPELLWARE**: se reescribe en el vendoring
+  (`DEMO_BRAND` en `scripts/sync-velay.mjs`), no editando el código del producto.
 
 ## Correr
 

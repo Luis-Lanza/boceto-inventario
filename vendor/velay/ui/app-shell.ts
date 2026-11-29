@@ -43,7 +43,7 @@ export function AppShell({ screen, onNavigate, inventoryCue, children, recoveryM
   return createElement("div", { "data-ui-app-shell": true },
     createElement("aside", { "data-ui-shell-sidebar": true },
       createElement("div", { "data-ui-shell-identity": true },
-        createElement("span", { "data-ui-shell-brand-mark": true, "aria-hidden": true }), "Velay"),
+        createElement("span", { "data-ui-shell-brand-mark": true, "aria-hidden": true }), "SPELLWARE"),
       createElement("nav", { "aria-label": "Navegación principal", "data-ui-shell-navigation": true },
         items.filter(([, destination]) => !recoveryMode || destination === "dashboard" || destination === "sales_history" || destination === "reports" || destination === "backup").map(([label, destination, action]) => createElement("button", {
           key: destination,

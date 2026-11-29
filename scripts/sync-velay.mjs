@@ -2,10 +2,11 @@
 // Vendors the Velay frontend (UI + command decoders) into vendor/velay, preserving
 // the relative import layout so `../commands/x.ts` keeps resolving inside the demo.
 //
-// Two things change during the copy, both mechanical and both about the seam:
+// Three things change during the copy, all mechanical:
 //   1. test files stay behind (they import node:test and Tauri IPC mocks);
 //   2. `@tauri-apps/api/core` is rewritten to this demo's mock transport, which is
-//      what makes the frontend runnable in a browser. One specifier, one seam.
+//      what makes the frontend runnable in a browser. One specifier, one seam;
+//   3. the sidebar brand label becomes the demo's brand (DEMO_BRAND).
 //
 // Velay itself is never modified: this only reads it. Run after pulling Velay:
 //   npm run sync:velay
@@ -20,6 +21,12 @@ const vendoredRoot = join(projectRoot, "vendor", "velay");
 const SOURCES = ["ui", "commands"];
 const NATIVE_SPECIFIER = /@tauri-apps\/api\/core/g;
 const MOCK_SPECIFIER = "../../../src/mock/core.ts";
+
+// The product's own brand string in the shell header, replaced with the brand the
+// demo is presented under. Anchored to the markup so a Velay redesign fails loudly
+// instead of silently showing the wrong name.
+const DEMO_BRAND = "SPELLWARE";
+const BRAND_LABEL = /("data-ui-shell-brand-mark": true, "aria-hidden": true \}\), )"Velay"\)/;
 
 async function assertVelaySource() {
   const entry = join(velayRoot, "src", "ui", "app.ts");
@@ -59,6 +66,17 @@ async function rewireNativeBoundary() {
   return { files, occurrences };
 }
 
+/** Puts the demo's brand in the sidebar header. */
+async function rewireDemoBranding() {
+  const file = join(vendoredRoot, "ui", "app-shell.ts");
+  const source = await readFile(file, "utf8");
+  if (!BRAND_LABEL.test(source)) {
+    throw new Error("Velay's shell brand label moved; update BRAND_LABEL in scripts/sync-velay.mjs.");
+  }
+  await writeFile(file, source.replace(BRAND_LABEL, `$1"${DEMO_BRAND}")`));
+  return DEMO_BRAND;
+}
+
 await assertVelaySource();
 await rm(vendoredRoot, { recursive: true, force: true });
 await mkdir(vendoredRoot, { recursive: true });
@@ -66,6 +84,7 @@ for (const source of SOURCES) {
   await copyTree(join(velayRoot, "src", source), join(vendoredRoot, source));
 }
 const rewired = await rewireNativeBoundary();
+const brand = await rewireDemoBranding();
 
 console.log(`Vendored Velay from ${velayRoot}`);
 for (const source of SOURCES) {
@@ -73,3 +92,4 @@ for (const source of SOURCES) {
   console.log(`  ${source}: ${files.filter((name) => name.endsWith(".ts") || name.endsWith(".css")).length} files`);
 }
 console.log(`  native boundary: ${rewired.occurrences} imports in ${rewired.files} files -> src/mock/core.ts`);
+console.log(`  shell brand: -> ${brand}`);
