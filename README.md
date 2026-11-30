@@ -4,6 +4,8 @@ El frontend de **Velay** (la app de escritorio de inventario y ventas) corriendo
 navegador, con datos de ejemplo de un bar/discoteca. Es un **boceto comercial**: no
 hay backend, no hay base de datos y nada de lo que se haga queda guardado.
 
+**Demo publicada:** <https://luis-lanza.github.io/boceto-inventario/>
+
 - Mismas pantallas, mismo CSS y mismos flujos que el producto real: el código de la
   interfaz es el de Velay, sin reescribir.
 - Lo único que cambia es la capa nativa: la app de escritorio habla con Rust/SQLite por
@@ -27,6 +29,11 @@ npm run preview    # sirve dist/ en http://127.0.0.1:4173
 
 `dist/` es estático: se puede publicar en Netlify, Vercel, GitHub Pages o abrir con
 cualquier servidor de archivos. No necesita variables de entorno ni servicios.
+
+La copia publicada se arma sola: cada push a `main` dispara
+`.github/workflows/pages.yml`, que compila con `--base=/boceto-inventario/` y sube
+`dist/` a GitHub Pages. Ese `--base` es obligatorio para un *project page*, porque el
+sitio vive bajo `/boceto-inventario/`; en local el base sigue siendo `/`.
 
 ## Qué se puede mostrar
 
