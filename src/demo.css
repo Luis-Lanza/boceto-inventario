@@ -61,3 +61,18 @@
   min-block-size: 0;
   object-fit: contain;
 }
+
+/* Both rails start at the panel top, but the left column spends its first rows on the
+   section heading — "Catálogo de productos" in Ventas, "Operación de inventario" plus its
+   subtitle in Inventario — so the two visible cards began at different heights. Each rail
+   is pushed down by exactly that heading block (40px and 66px, measured) so the cards line
+   up. Below 960px the product stacks the columns and the offset is dropped. */
+@media (min-width: 961px) {
+  [data-ui-sale-layout] > [data-ui-panel]:has(> [data-ui-sale-summary]) {
+    margin-block-start: 40px;
+  }
+
+  [data-ui-inventory-layout] > [data-ui-panel][data-ui-inventory-alert-panel] {
+    margin-block-start: 66px;
+  }
+}
