@@ -40,30 +40,37 @@ const BRAND_LABEL = /("data-ui-shell-brand-mark": true, "aria-hidden": true \}\)
 const CURRENCY_SYMBOL = "$";
 const CURRENCY_LOCALE = "es-AR";
 
+// Every replacement below is built from those two constants, so moving the demo to
+// another currency means changing them here and re-running the sync. `grouped` renders
+// the integer-peso part with the locale's thousands separator; `money` wraps it in the
+// template literal the vendored formatters use, symbol included.
+const grouped = (expression) => `${expression}.toLocaleString("${CURRENCY_LOCALE}")`;
+const money = (expression) => "`" + CURRENCY_SYMBOL + " ${" + grouped(expression) + "},";
+
 const CURRENCY_RULES = [
   {
     file: "ui/sales/sale-flow.ts",
     what: "sale total formatter",
     pattern: /`Bs \$\{Math\.floor\(centavos \/ 100\)\},/g,
-    replacement: '`$ ${Math.floor(centavos / 100).toLocaleString("es-AR")},',
+    replacement: money("Math.floor(centavos / 100)"),
   },
   {
     file: "ui/dashboard/dashboard-screen.ts",
     what: "dashboard metric formatter",
     pattern: /`Bs \$\{Math\.floor\(centavos \/ 100\)\},/g,
-    replacement: '`$ ${Math.floor(centavos / 100).toLocaleString("es-AR")},',
+    replacement: money("Math.floor(centavos / 100)"),
   },
   {
     file: "ui/catalog/product-browser.ts",
     what: "catalog price formatter",
     pattern: /`Bs \$\{Math\.trunc\(centavos \/ 100\)\},/g,
-    replacement: '`$ ${Math.trunc(centavos / 100).toLocaleString("es-AR")},',
+    replacement: money("Math.trunc(centavos / 100)"),
   },
   {
     file: "ui/reports/gross-profit-report-screen.ts",
     what: "gross profit formatter",
     pattern: /\(Math\.abs\(centavos\) \/ 100\)\.toFixed\(2\)/g,
-    replacement: '(Math.abs(centavos) / 100).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })',
+    replacement: `(Math.abs(centavos) / 100).toLocaleString("${CURRENCY_LOCALE}", { minimumFractionDigits: 2, maximumFractionDigits: 2 })`,
   },
   {
     file: "ui/sales/sale-flow.ts",
@@ -76,7 +83,7 @@ const CURRENCY_RULES = [
 // Everything the formatters did not cover: `(Bs)` field labels, "Moneda: Bs", the `"Bs"`
 // prefix of the money inputs and the "… en Bs …" validation messages.
 const CURRENCY_TOKEN = /\bBs\b/g;
-const CURRENCY_LABEL = { pattern: /Moneda: \$/g, replacement: "Moneda: ARS ($)" };
+const CURRENCY_LABEL = { pattern: /Moneda: \$/g, replacement: `Moneda: ARS (${CURRENCY_SYMBOL})` };
 
 async function assertVelaySource() {
   const entry = join(velayRoot, "src", "ui", "app.ts");

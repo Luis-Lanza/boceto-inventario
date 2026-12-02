@@ -64,6 +64,7 @@ test("every screen renders real seeded data without an unregistered command", as
       await user.click(await screen.findByRole("button", { name: new RegExp(`^${screenName}`) }));
       await waitFor(() => assert.ok(document.querySelectorAll('img[src^="data:image/jpeg;base64,"]').length > 0, `${screenName} rendered no product image`), { timeout: 3000 });
       assert.equal(placeholders(), 0, `${screenName} still renders the image placeholder`);
+      assert.doesNotMatch(document.body.textContent ?? "", /\bBs\b/, `${screenName} still renders bolivianos`);
     }
 
     const body = document.body.textContent ?? "";

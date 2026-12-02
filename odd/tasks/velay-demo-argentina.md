@@ -87,3 +87,12 @@ hace en runtime en `src/mock/photos.ts` (rama `file:` para tsx, `fetch` para el 
 Mismo comportamiento observable: los decoders siguen recibiendo JPEG base64 y las pantallas
 el mismo `data:` URL. Efecto lateral bueno: el JS de la demo bajó de 1 154 kB a 624 kB
 (179 kB gzip) y cada foto es un asset con hash propio.
+
+**L9** (review outcome): la revisión nativa (`review-6f4d105bc95b39c2`, tier high, 787 líneas
+originales) cerró **aprobada**. Un hallazgo CRITICAL corregido dentro del presupuesto
+(R1-001: `--rewire-only` no llamaba a `rewireDemoBranding`, o sea que el atajo documentado
+para reaplicar marca y moneda sólo reaplicaba la moneda). Advisories no bloqueantes: R2-001
+(comentario del tamaño decía 420 px y el código usa 360) y R3-002 (la aserción de "sin Bs"
+sólo miraba el dashboard) y R2-002 (las constantes de moneda parecían configuración pero las
+reglas tenían literales) quedaron aplicadas en el commit siguiente; R2-003 (el nombre
+`formatBs` sobrevive a la moneda nueva) es deliberado y está documentado en L5.

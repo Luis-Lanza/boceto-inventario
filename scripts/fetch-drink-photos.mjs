@@ -23,7 +23,7 @@ const CREDITS = join(ROOT, "PHOTO-CREDITS.md");
 const USER_AGENT = "VelayDemo/1.0 (client demo build; https://github.com/Luis-Lanza/boceto-inventario)";
 
 // The product shot is displayed in thumbnails of roughly 120-260 px and in a detail
-// dialog, so 420 px on the long side is the point where it stops paying for bytes.
+// dialog, so 360 px on the long side is the point where it stops paying for bytes.
 const MAX_EDGE = 360;
 const JPEG_QUALITY = 70;
 
