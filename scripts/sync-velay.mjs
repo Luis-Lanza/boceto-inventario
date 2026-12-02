@@ -83,7 +83,11 @@ const CURRENCY_RULES = [
 // Everything the formatters did not cover: `(Bs)` field labels, "Moneda: Bs", the `"Bs"`
 // prefix of the money inputs and the "… en Bs …" validation messages.
 const CURRENCY_TOKEN = /\bBs\b/g;
-const CURRENCY_LABEL = { pattern: /Moneda: \$/g, replacement: `Moneda: ARS (${CURRENCY_SYMBOL})` };
+const escapeForRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const CURRENCY_LABEL = {
+  pattern: new RegExp(`Moneda: ${escapeForRegExp(CURRENCY_SYMBOL)}`, "g"),
+  replacement: `Moneda: ARS (${CURRENCY_SYMBOL})`,
+};
 
 async function assertVelaySource() {
   const entry = join(velayRoot, "src", "ui", "app.ts");

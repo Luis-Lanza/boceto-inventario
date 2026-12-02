@@ -222,5 +222,16 @@ test("the catalog edit dialog opens the selected record instead of an error", as
   assert.match(document.body.textContent ?? "", /Categoría: Cerveza/, "the dialog did not load the record");
   assert.match(document.body.textContent ?? "", /Precio actual de compra/, "the dialog did not render the editable fields");
   assert.doesNotMatch(document.body.textContent ?? "", /No se pudo cargar el detalle del registro seleccionado/);
+
+  // Saving goes through the same revision the dialog just read: the renamed product
+  // must reach the catalog with no failure banner.
+  const name = document.querySelector('input[value="Quilmes Cristal 1 L"]') as HTMLInputElement | null;
+  assert.ok(name, "the dialog did not render the product name field");
+  if (!name) return;
+  await user.clear(name);
+  await user.type(name, "Quilmes Cristal 1 L (barra)");
+  await user.click(screen.getByRole("button", { name: /Guardar metadatos/ }));
+  await waitFor(() => assert.match(document.body.textContent ?? "", /Quilmes Cristal 1 L \(barra\)/), { timeout: 5000 });
+  assert.doesNotMatch(document.body.textContent ?? "", /No se pudo completar el cambio del catálogo/);
   cleanup();
 });

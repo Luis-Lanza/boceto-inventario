@@ -106,3 +106,11 @@ feature (idéntico en `f3ffa03`). Arreglado en `2dfccc9`: la ruta devuelve el re
 y un test maneja el diálogo por la App real (RED con `persistence_failure`, GREEN con el
 nombre y la categoría cargados y sin banner de error). Guardar también verifica: el nombre
 editado aparece en el listado y no se dispara ningún banner.
+
+**L11** (review outcome): la revisión del candidato `e218e29..HEAD` cerró aprobada
+(`review-0e627da2d065b9d5`, tier medium, 79 líneas). Tres advisories no bloqueantes, dos de
+ellas aplicadas acá: R2-001/R3-001 (la regla `Moneda:` todavía tenía el `$` literal, así que
+el comentario "todo sale de las constantes" era mentira: ahora el patrón se arma con
+`escapeForRegExp(CURRENCY_SYMBOL)`) y R3-002 (L10 decía que el test verificaba guardar y el
+test sólo abría el diálogo: ahora edita el nombre, guarda y exige que el cambio llegue al
+listado sin banner de error).
