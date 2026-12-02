@@ -155,15 +155,18 @@ export const catalogRoutes = {
     return { kind: "success", ...maintenanceRecord({ entity_id: product.product_id, target: "product", label: `${product.sku} · ${product.name}`, activity: activityOf(product.active), revision: product.revision }) };
   },
 
+  // The vendored decoder reads the metadata record at the top level (entity_id, name,
+  // sku, prices…), not inside a `detail` envelope: wrapping it made every product
+  // uneditable because the dialog could not load the record it had just listed.
   catalog_metadata_detail_command: (payload: Record<string, unknown>) => {
     const request = (payload.request ?? {}) as Record<string, unknown>;
     const demo = state();
     if (request.target === "category") {
       const category = findCategory(demo, Number(request.entity_id));
-      return category ? { kind: "success", detail: categoryDetail(category) } : catalogError(CATALOG_ERROR.UNAVAILABLE, "Esta categoría ya no está disponible.");
+      return category ? categoryDetail(category) : catalogError(CATALOG_ERROR.UNAVAILABLE, "Esta categoría ya no está disponible.");
     }
     const product = findProduct(demo, Number(request.entity_id));
-    return product ? { kind: "success", detail: productDetail(product) } : catalogError(CATALOG_ERROR.UNAVAILABLE, "Este producto ya no está disponible.");
+    return product ? productDetail(product) : catalogError(CATALOG_ERROR.UNAVAILABLE, "Este producto ya no está disponible.");
   },
 
   edit_catalog_command: (payload: Record<string, unknown>) => {

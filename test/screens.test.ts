@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { App } from "../vendor/velay/ui/app.ts";
@@ -16,7 +16,7 @@ import { routedCommands } from "../src/mock/registry.ts";
 import { confirmSale } from "../vendor/velay/commands/confirm-sale.ts";
 import { salesHistoryCommands } from "../vendor/velay/commands/sales-history.ts";
 import { dashboardCommands } from "../vendor/velay/commands/dashboard.ts";
-import { browseProducts, catalogProductImageCommands } from "../vendor/velay/commands/catalog.ts";
+import { browseProducts, catalogMaintenanceCommands, catalogProductImageCommands } from "../vendor/velay/commands/catalog.ts";
 import { DEMO_PHOTO_URLS } from "../src/mock/photos.generated.ts";
 import { formatBs, formatBsInput, parseOptionalBs } from "../vendor/velay/ui/sales/sale-flow.ts";
 
@@ -194,4 +194,33 @@ test("the photo set stays in sync with the seed, the credits and the fetch scrip
     assert.ok(row[2].trim() && row[3].trim(), `${sku} is credited without an author or license`);
     assert.ok(fetchScript.includes(`{ sku: "${sku}", title: "File:${row[1]}"`), `${sku} fetches a different file than it credits`);
   }
+});
+
+test("the catalog edit dialog opens the selected record instead of an error", async () => {
+  resetDemoState();
+  // The screen asks for the flat metadata record; an envelope the decoder does not
+  // recognise makes every product uneditable.
+  const product = await catalogMaintenanceCommands.detail({ target: "product", entity_id: 2 });
+  assert.equal(product.kind, "success", `detail returned ${JSON.stringify(product).slice(0, 200)}`);
+  if (product.kind === "success") {
+    assert.equal(product.detail.target, "product");
+    assert.equal(product.detail.entity_id, 2);
+    if (product.detail.target === "product") assert.equal(product.detail.sku, "CER-002");
+  }
+  const category = await catalogMaintenanceCommands.detail({ target: "category", entity_id: 1 });
+  assert.equal(category.kind, "success", `category detail returned ${JSON.stringify(category).slice(0, 200)}`);
+
+  render(createElement(App));
+  await waitFor(() => screen.getByRole("button", { name: "Métricas" }), { timeout: 5000 });
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: /^Catálogo/ }));
+  const [edit] = await screen.findAllByRole("button", { name: "Editar" }, { timeout: 5000 });
+  await user.click(edit);
+  // The dialog only renders the record's own name and category when the metadata
+  // detail resolved; the error state shows the list label and a message instead.
+  await waitFor(() => assert.match(document.body.textContent ?? "", /Editar Quilmes Cristal 1 L/), { timeout: 5000 });
+  assert.match(document.body.textContent ?? "", /Categoría: Cerveza/, "the dialog did not load the record");
+  assert.match(document.body.textContent ?? "", /Precio actual de compra/, "the dialog did not render the editable fields");
+  assert.doesNotMatch(document.body.textContent ?? "", /No se pudo cargar el detalle del registro seleccionado/);
+  cleanup();
 });

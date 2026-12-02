@@ -96,3 +96,13 @@ para reaplicar marca y moneda sólo reaplicaba la moneda). Advisories no bloquea
 sólo miraba el dashboard) y R2-002 (las constantes de moneda parecían configuración pero las
 reglas tenían literales) quedaron aplicadas en el commit siguiente; R2-003 (el nombre
 `formatBs` sobrevive a la moneda nueva) es deliberado y está documentado en L5.
+
+**L10** (evidence, follow-up): el diálogo "Editar" del Catálogo fallaba para los 30
+productos con "No se pudo cargar el detalle del registro seleccionado". Causa: el mock
+respondía `{kind:"success", detail:{…}}` y el decoder del producto
+(`vendor/velay/commands/catalog.ts:113`) lee el registro en el nivel superior, así que
+`detail()` devolvía `null` y la pantalla caía en `persistence_failure`. Es previo a este
+feature (idéntico en `f3ffa03`). Arreglado en `2dfccc9`: la ruta devuelve el registro plano
+y un test maneja el diálogo por la App real (RED con `persistence_failure`, GREEN con el
+nombre y la categoría cargados y sin banner de error). Guardar también verifica: el nombre
+editado aparece en el listado y no se dispara ningún banner.
