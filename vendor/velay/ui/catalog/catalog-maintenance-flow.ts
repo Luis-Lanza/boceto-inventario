@@ -26,11 +26,11 @@ export function fieldErrorsForCatalogEdit(detail: CatalogMetadataDetail, form: C
   if (form.name.trim() === "") errors.name = "Ingresá un nombre.";
   if (detail.target === CATALOG_TARGET.CATEGORY) return errors;
   if (form.sku?.trim() === "") errors.sku = "Ingresá un SKU.";
-  if ((form.purchase_price_centavos ?? "").trim() !== "" && parseCatalogBs(form.purchase_price_centavos ?? "") === null) errors.purchase_price_centavos = "Ingresá un precio actual de compra válido en Bs.";
+  if ((form.purchase_price_centavos ?? "").trim() !== "" && parseCatalogBs(form.purchase_price_centavos ?? "") === null) errors.purchase_price_centavos = "Ingresá un precio actual de compra válido en $.";
   const salePrice = parseCatalogBs(form.sale_price_centavos ?? "");
-  if (salePrice === null) errors.sale_price_centavos = "Ingresá un precio de venta válido en Bs.";
+  if (salePrice === null) errors.sale_price_centavos = "Ingresá un precio de venta válido en $.";
   const minimumPrice = parseCatalogBs(form.minimum_sale_price_centavos ?? "");
-  if (minimumPrice === null) errors.minimum_sale_price_centavos = "Ingresá un precio mínimo de venta válido en Bs.";
+  if (minimumPrice === null) errors.minimum_sale_price_centavos = "Ingresá un precio mínimo de venta válido en $.";
   else if (salePrice !== null && minimumPrice > salePrice) errors.minimum_sale_price_centavos = "El precio mínimo no puede superar el precio de venta.";
   const thresholdText = form.low_stock_threshold ?? "";
   const threshold = thresholdText.trim() === "" ? 1 : /^\d+$/.test(thresholdText.trim()) ? Number(thresholdText.trim()) : null;

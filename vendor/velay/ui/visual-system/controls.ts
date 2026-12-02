@@ -79,7 +79,7 @@ export function Field({ kind, label, hint, error, control }: FieldProps) {
       })();
   return createElement("div", { "data-ui-field": kind },
     createElement("label", { htmlFor: id }, label),
-    createElement("div", { "data-ui-field-control": kind }, kind === "money" ? createElement("span", { "aria-hidden": "true" }, "Bs") : null, native),
+    createElement("div", { "data-ui-field-control": kind }, kind === "money" ? createElement("span", { "aria-hidden": "true" }, "$") : null, native),
     hint ? createElement("small", { id: hintId }, hint) : null,
     error ? createElement("p", { id: errorId, "data-ui-field-error": true }, error) : null);
 }

@@ -6,7 +6,7 @@ import { Action, Badge, Feedback } from "../visual-system/controls.ts";
 import { AlignedData, Panel } from "../visual-system/structure.ts";
 import { createDashboardFlow, initialDashboardState, type DashboardState } from "./dashboard-flow.ts";
 
-const formatBs = (centavos: number) => `Bs ${Math.floor(centavos / 100)},${String(centavos % 100).padStart(2, "0")}`;
+const formatBs = (centavos: number) => `$ ${Math.floor(centavos / 100).toLocaleString("es-AR")},${String(centavos % 100).padStart(2, "0")}`;
 const formatSignedBs = (centavos: number) => `${centavos < 0 ? "-" : ""}${formatBs(Math.abs(centavos))}`;
 const metricFacts = (metrics: DashboardMetrics) => [
   ["Total efectivo", formatBs(metrics.effective_total_centavos)],
@@ -95,7 +95,7 @@ export function DashboardScreen({ onOpenInventoryAlerts, acceptedMutations }: { 
     createElement("header", { "data-ui-dashboard-header": true },
       createElement("h1", { id: "dashboard-heading" }, "Métricas"),
       createElement("p", null, "Resumen operativo de ventas e inventario."),
-      createElement("p", { "data-ui-dashboard-currency": true }, "Moneda: Bs")),
+      createElement("p", { "data-ui-dashboard-currency": true }, "Moneda: ARS ($)")),
     state.status === "loading" ? createElement(Feedback, { kind: "loading" }, "Cargando dashboard…") : null,
     state.status === "error" ? createElement(Feedback, { kind: "error" }, createElement("span", null, "No se pudo cargar el dashboard. ", createElement(Action, { variant: "tertiary", onClick: load }, "Reintentar"))) : null,
     createElement("div", { "data-ui-dashboard-periods": true }, ...periodPanels),
@@ -112,7 +112,7 @@ export function DashboardScreen({ onOpenInventoryAlerts, acceptedMutations }: { 
       createElement("div", { "data-ui-dashboard-payments": true },
         createElement(Panel, { label: "Distribución de pagos · Este mes" },
           createElement(SectionMessage, { status: state.status, hasItems: payments.length > 0, loadingMessage: "Cargando distribución de pagos…", errorMessage: "No se pudo cargar la distribución de pagos.", emptyMessage: "No hay pagos registrados en este período." },
-            createElement(AlignedData, { caption: "Importes aplicados en Bs", columns: paymentColumns, rows: payments })))),
+            createElement(AlignedData, { caption: "Importes aplicados en $", columns: paymentColumns, rows: payments })))),
       createElement("div", { "data-ui-dashboard-recent-sales": true },
         createElement(Panel, { label: "Ventas recientes · Todas las fechas" },
           createElement(SectionMessage, { status: state.status, hasItems: recent.length > 0, loadingMessage: "Cargando ventas recientes…", errorMessage: "No se pudieron cargar las ventas recientes.", emptyMessage: "No hay ventas recientes." },

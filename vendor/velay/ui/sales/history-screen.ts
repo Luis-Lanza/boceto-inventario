@@ -496,7 +496,7 @@ export function HistoryScreen({
     },
       createElement("div", { "data-ui-history-detail-header": true },
         createElement("h1", { id: "sales-history-detail-heading", tabIndex: -1 }, "Detalle de venta"),
-        createElement("span", { "data-ui-history-detail-currency": true }, "Moneda: Bs"),
+        createElement("span", { "data-ui-history-detail-currency": true }, "Moneda: $"),
         createElement(Action, { variant: "secondary", onClick: () => { setCorrectionHost(null); onBack(); } }, "Volver al historial"),
       ),
       outcomeNotice ? createElement(Feedback, { kind: "success", children: outcomeNotice }) : null,

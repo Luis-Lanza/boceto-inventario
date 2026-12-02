@@ -1,12 +1,12 @@
 import type { ProductSearchResult, SalesBrowseProduct } from "../../commands/catalog.ts";
 import type { PersistedSaleSummary } from "../../commands/confirm-sale.ts";
 
-const INVALID_BS_CORRECTION = "Ingresá un monto válido en Bs, con hasta dos decimales.";
-export const INVALID_FINAL_PRICE = "Ingresá un precio de venta válido en Bs, con hasta dos decimales.";
+const INVALID_BS_CORRECTION = "Ingresá un monto válido en $, con hasta dos decimales.";
+export const INVALID_FINAL_PRICE = "Ingresá un precio de venta válido en $, con hasta dos decimales.";
 export const POSITIVE_FINAL_PRICE = "El precio de venta debe ser mayor que cero.";
 function checkedNonNegativeInteger(value: number): number { if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(INVALID_BS_CORRECTION); return value; }
-export function formatBs(integerCentavos: number): string { const centavos = checkedNonNegativeInteger(integerCentavos); return `Bs ${Math.floor(centavos / 100)},${String(centavos % 100).padStart(2, "0")}`; }
-export function formatBsInput(integerCentavos: number): string { return formatBs(integerCentavos).slice(3); }
+export function formatBs(integerCentavos: number): string { const centavos = checkedNonNegativeInteger(integerCentavos); return `$ ${Math.floor(centavos / 100).toLocaleString("es-AR")},${String(centavos % 100).padStart(2, "0")}`; }
+export function formatBsInput(integerCentavos: number): string { const centavos = checkedNonNegativeInteger(integerCentavos); return `${Math.floor(centavos / 100)},${String(centavos % 100).padStart(2, "0")}`; }
 export function parseOptionalBs(value: string): number | null {
   if (value === "") return null;
   const match = /^(\d+)(?:,(\d{1,2}))?$/.exec(value);

@@ -124,7 +124,7 @@ export function createSaleSession(generateId: () => string) {
       paymentErrors = {};
       for (const field of ["amount_tendered_centavos", "qr_applied_centavos"] as const) {
         try { payment[field] = parseOptionalBs(state.payment[field]); }
-        catch { paymentErrors[field] = "Ingresá un monto válido en Bs, con hasta dos decimales."; }
+        catch { paymentErrors[field] = "Ingresá un monto válido en $, con hasta dos decimales."; }
       }
       const field = Object.keys(paymentErrors)[0] as keyof DraftPayment | undefined;
       if (field) { publish(); return { kind: "validation", focus: { kind: "payment", field } }; }

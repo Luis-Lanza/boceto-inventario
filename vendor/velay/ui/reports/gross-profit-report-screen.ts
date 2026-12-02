@@ -9,7 +9,7 @@ import { Panel } from "../visual-system/structure.ts";
 
 const date = (value: Date) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
 const currentMonth = (): Period => { const now = new Date(); return { from: date(new Date(now.getFullYear(), now.getMonth(), 1)), to: date(new Date(now.getFullYear(), now.getMonth() + 1, 0)) }; };
-const money = (centavos: number) => `Bs ${centavos < 0 ? "−" : ""}${(Math.abs(centavos) / 100).toFixed(2)}`;
+const money = (centavos: number) => `$ ${centavos < 0 ? "−" : ""}${(Math.abs(centavos) / 100).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)}`;
 const rowName = (row: GrossProfitOperation) => row.operation_kind === "venta" ? `Venta #${row.sale_id}` : `Devolución #${row.return_id} · Venta #${row.sale_id}`;
 

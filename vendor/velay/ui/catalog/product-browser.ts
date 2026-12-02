@@ -78,7 +78,7 @@ export function createRefreshingProductBrowserFlow<T extends ProductBrowserProdu
 function stockText(product: ProductBrowserProduct) {
   return product.available_quantity === 0 ? "Sin stock: 0" : product.available_quantity === 1 ? "Stock bajo: 1" : `Disponible: ${product.available_quantity}`;
 }
-function priceText(centavos: number) { return `Bs ${Math.trunc(centavos / 100)},${String(centavos % 100).padStart(2, "0")}`; }
+function priceText(centavos: number) { return `$ ${Math.trunc(centavos / 100).toLocaleString("es-AR")},${String(centavos % 100).padStart(2, "0")}`; }
 function salePriceCentavos(product: ProductBrowserProduct): number { return product.sale_price_centavos; }
 type RichBrowserProduct = CatalogProductBrowseResult | SalesBrowseProduct;
 function hasRichDetail(product: ProductBrowserProduct): product is RichBrowserProduct {
