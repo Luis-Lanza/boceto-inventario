@@ -84,3 +84,13 @@
     margin-block-start: var(--demo-inventory-rail-offset);
   }
 }
+
+/* In the dialog's "Datos generales" row the product reserves two lines for the money
+   labels only (so they stay level when a price label wraps), which left their inputs one
+   line below the stock-threshold input and the location select. Reserving the same two
+   lines for every label and legend in that row lines the controls up whether or not a
+   label wraps. */
+[data-ui-catalog-edit-dialog] [data-ui-catalog-general] > [data-ui-field] > label,
+[data-ui-catalog-edit-dialog] [data-ui-catalog-general] [data-ui-location-picker] > fieldset > legend {
+  min-block-size: 2lh;
+}

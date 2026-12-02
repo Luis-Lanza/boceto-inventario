@@ -443,6 +443,7 @@ test("the catalog edit dialog opens, aligns and saves the selected record", asyn
     [/--demo-inventory-rail-offset: 66px/, "the inventory rail offset must stay at the measured 66px"],
     [/\[data-ui-sale-layout\] > \[data-ui-panel\]:has\(> \[data-ui-sale-summary\]\) \{[^}]*margin-block-start: var\(--demo-sales-rail-offset\)/, "the sales summary must start level with the search card"],
     [/\[data-ui-inventory-layout\] > \[data-ui-panel\]\[data-ui-inventory-alert-panel\] \{[^}]*margin-block-start: var\(--demo-inventory-rail-offset\)/, "the stock alerts panel must start level with the search card"],
+    [/\[data-ui-catalog-general\] > \[data-ui-field\] > label,[\s\S]{0,240}?min-block-size: 2lh/, "every label in Datos generales must reserve the same two lines"],
   ] as Array<[RegExp, string]>) {
     assert.match(demoCss, rule, `src/demo.css lost an alignment rule: ${why}`);
   }
