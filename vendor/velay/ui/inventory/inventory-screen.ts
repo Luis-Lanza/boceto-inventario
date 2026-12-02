@@ -1,3 +1,4 @@
+// demo: precio fijo — sin precio mínimo de venta y sin edición del precio de venta.
 import { useAppOperations } from "../app-operation-context.ts";
 import { createElement, type FormEvent, useCallback, useEffect, useReducer, useRef, useState } from "react";
 
@@ -154,7 +155,7 @@ export function InventoryScreen(props: { acceptedMutations?: AcceptedMutations; 
     // free text and feedback are not part of the retiring presentation.
     setRetiring({ ...initialInventoryState, product: state.product, operation: state.operation,
       entry_quantity: state.entry_quantity, physical_count: state.physical_count,
-      purchase_price: state.purchase_price, sale_price: state.sale_price, minimum_sale_price: state.minimum_sale_price });
+      purchase_price: state.purchase_price, sale_price: state.sale_price });
     resetDraft();
   };
   const confirm = async () => {
@@ -165,7 +166,7 @@ export function InventoryScreen(props: { acceptedMutations?: AcceptedMutations; 
     dispatch({ type: "confirmation_started", request_id });
     const prices = stockEntryPrices(state);
     const response: InventoryResponse = state.operation === "stock_entry"
-      ? await (operations?.mutations.confirmStockEntry ?? inventoryCommands.confirmStockEntry)({ request_id, product_id: state.product.product_id, quantity: Number(state.entry_quantity), ...(prices.purchase === undefined ? {} : { unit_purchase_price_centavos: prices.purchase! }), ...(prices.sale === undefined ? {} : { sale_price_centavos: prices.sale! }), ...(prices.minimum === undefined ? {} : { minimum_sale_price_centavos: prices.minimum! }), note: state.note || null })
+      ? await (operations?.mutations.confirmStockEntry ?? inventoryCommands.confirmStockEntry)({ request_id, product_id: state.product.product_id, quantity: Number(state.entry_quantity), ...(prices.purchase === undefined ? {} : { unit_purchase_price_centavos: prices.purchase! }), ...(prices.sale === undefined ? {} : { sale_price_centavos: prices.sale! }), note: state.note || null })
       : await (operations?.mutations.confirmPhysicalCount ?? inventoryCommands.confirmPhysicalCount)({ request_id, product_id: state.product.product_id, count: Number(state.physical_count), reason: state.reason, catalog_password: catalogPassword });
     if (!ownerCurrent()) return;
     if (response.kind === "success") props.acceptedMutations?.accepted(["stock"]);

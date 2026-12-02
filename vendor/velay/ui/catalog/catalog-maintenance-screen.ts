@@ -1,3 +1,4 @@
+// demo: precio fijo — sin precio mínimo de venta y sin edición del precio de venta.
 import { useAppOperations } from "../app-operation-context.ts";
 import { createElement, type ChangeEvent, type MouseEvent, type FormEvent, useEffect, useReducer, useRef, useState } from "react";
 
@@ -271,7 +272,7 @@ export function CatalogMaintenanceScreen({ acceptedMutations }: { acceptedMutati
   useEffect(() => {
     const first = Object.keys(state.field_errors)[0];
     if (first) {
-      const id = first.startsWith("attribute-") ? `catalog-${first}` : first === "minimum_sale_price_centavos" ? "catalog-edit-minimum-price" : `catalog-edit-${first.replaceAll("_", "-")}`;
+      const id = first.startsWith("attribute-") ? `catalog-${first}` : `catalog-edit-${first.replaceAll("_", "-")}`;
       document.getElementById(id)?.focus();
     }
   }, [state.field_errors]);
@@ -421,9 +422,9 @@ export function CatalogMaintenanceScreen({ acceptedMutations }: { acceptedMutati
     if (!ownerCurrent() || !mounted.current || current !== attempt.current) return;
     if (response.kind === "error") {
       mutationLocked.current = false;
-      const priceField = response.code === "invalid_purchase_price" ? "purchase_price_centavos" : response.code === "invalid_sale_price" ? "sale_price_centavos" : ["invalid_minimum_sale_price", "minimum_sale_price_exceeds_sale_price"].includes(response.code) ? "minimum_sale_price_centavos" : null;
+      const priceField = response.code === "invalid_purchase_price" ? "purchase_price_centavos" : response.code === "invalid_sale_price" ? "sale_price_centavos" : null;
       if (priceField) {
-        dispatch({ type: "edit_validation_failed", field_errors: response.code === "minimum_sale_price_exceeds_sale_price" ? { minimum_sale_price_centavos: "El precio mínimo no puede superar el precio de venta." } : fieldErrorsForCatalogEdit(detail, { ...form, [priceField]: "0" }) });
+        dispatch({ type: "edit_validation_failed", field_errors: fieldErrorsForCatalogEdit(detail, { ...form, [priceField]: "0" }) });
         return;
       }
       publishFailure(response.code);

@@ -1,3 +1,4 @@
+// demo: precio fijo — sin precio mínimo de venta y sin edición del precio de venta.
 import { useAppOperations } from "../app-operation-context.ts";
 import { createElement as h, Fragment, useEffect, useReducer, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { createCategory, createProduct, FIELD_TYPE, listCategories, type Category, type CategoryFieldInput, type FieldType } from "../../commands/onboarding.ts";
@@ -73,7 +74,6 @@ function OnboardingForm({ onBack, acceptedMutations, onLock, onAccessRequired, l
   const [productName, setProductName] = useState("");
   const [purchasePrice, setPurchasePrice] = useState("");
   const [listPrice, setListPrice] = useState("");
-  const [minimumSalePrice, setMinimumSalePrice] = useState("");
   const [stock, setStock] = useState("");
   const [lowStockThreshold, setLowStockThreshold] = useState("");
   const [attributes, setAttributes] = useState<Record<number, string>>({});
@@ -152,11 +152,11 @@ function OnboardingForm({ onBack, acceptedMutations, onLock, onAccessRequired, l
     event.preventDefault();
     if (categoryActive.current || lockPending || !canSubmitProduct(state) || productLock.current || categoryLock.current) return;
     const purchaseCost = purchasePrice.trim() === "" ? null : parseBsToCentavos(purchasePrice);
-    const productErrors = !selected ? "category" : !sku.trim() ? "sku" : !productName.trim() ? "name" : purchasePrice.trim() !== "" && purchaseCost === null ? "purchase-price" : parseBsToCentavos(listPrice) === null ? "list-price" : parseBsToCentavos(minimumSalePrice) === null ? "minimum-price" : parseBsToCentavos(minimumSalePrice)! > parseBsToCentavos(listPrice)! ? "minimum-price" : parseOpeningQuantity(stock) === null ? "stock" : lowStockThreshold.trim() !== "" && parsePositiveWhole(lowStockThreshold) === null ? "low-stock-threshold" : "";
+    const productErrors = !selected ? "category" : !sku.trim() ? "sku" : !productName.trim() ? "name" : purchasePrice.trim() !== "" && purchaseCost === null ? "purchase-price" : parseBsToCentavos(listPrice) === null ? "list-price" : parseOpeningQuantity(stock) === null ? "stock" : lowStockThreshold.trim() !== "" && parsePositiveWhole(lowStockThreshold) === null ? "low-stock-threshold" : "";
     const attributeError = selected && !productErrors ? validateCategoryAttributes(selected, attributes) : null;
     if (productErrors || attributeError) {
       setFieldError(attributeError ? `attribute-${attributeError.definitionId}` : productErrors); setFieldErrorMessage("");
-      focus(attributeError ? `attribute-${attributeError.definitionId}` : productErrors === "category" ? "product-category" : productErrors === "sku" ? "product-sku" : productErrors === "name" ? "product-name" : productErrors === "purchase-price" ? "purchase-price" : productErrors === "list-price" ? "list-price" : productErrors === "minimum-price" ? "minimum-sale-price" : productErrors === "low-stock-threshold" ? "low-stock-threshold" : "opening-stock");
+      focus(attributeError ? `attribute-${attributeError.definitionId}` : productErrors === "category" ? "product-category" : productErrors === "sku" ? "product-sku" : productErrors === "name" ? "product-name" : productErrors === "purchase-price" ? "purchase-price" : productErrors === "list-price" ? "list-price" : productErrors === "low-stock-threshold" ? "low-stock-threshold" : "opening-stock");
       return;
     }
     const id = ++mutation.current; productLock.current = true; setRoutineOutcome(false); setFieldError(""); setFieldErrorMessage(""); dispatch({ type: "product_started", requestId: id });
@@ -175,7 +175,7 @@ function OnboardingForm({ onBack, acceptedMutations, onLock, onAccessRequired, l
         if (latest) setSelectedId(String(latest.category_id));
         return;
       }
-      const response = await (operations?.mutations.createProduct ?? createProduct)({ sku: sku.trim(), name: productName.trim(), category_id: selected!.category_id, purchase_price_centavos: purchaseCost, sale_price_centavos: parseBsToCentavos(listPrice)!, minimum_sale_price_centavos: parseBsToCentavos(minimumSalePrice)!, low_stock_threshold: lowStockThreshold.trim() === "" ? 1 : parsePositiveWhole(lowStockThreshold)!, opening_quantity: parseOpeningQuantity(stock)!, attribute_values: attributeValuesFor(latest!, attributes) });
+      const response = await (operations?.mutations.createProduct ?? createProduct)({ sku: sku.trim(), name: productName.trim(), category_id: selected!.category_id, purchase_price_centavos: purchaseCost, sale_price_centavos: parseBsToCentavos(listPrice)!, minimum_sale_price_centavos: parseBsToCentavos(listPrice)!, low_stock_threshold: lowStockThreshold.trim() === "" ? 1 : parsePositiveWhole(lowStockThreshold)!, opening_quantity: parseOpeningQuantity(stock)!, attribute_values: attributeValuesFor(latest!, attributes) });
       if (!ownerCurrent()) return;
       if (response.kind === "success") acceptedMutations?.accepted(["stock"]);
       if (!ownerCurrent() || !mounted.current || id !== mutation.current) return;
@@ -200,7 +200,7 @@ function OnboardingForm({ onBack, acceptedMutations, onLock, onAccessRequired, l
         setRoutineOutcome(locationAssigned);
         notifications?.publish({ severity: locationAssigned ? "success" : "warning", message });
         dispatch({ type: "product_succeeded", requestId: id, message });
-        setSku(""); setProductName(""); setPurchasePrice(""); setListPrice(""); setMinimumSalePrice(""); setStock(""); setLowStockThreshold(""); setAttributes({}); setPrimaryLocationId("");
+        setSku(""); setProductName(""); setPurchasePrice(""); setListPrice(""); setStock(""); setLowStockThreshold(""); setAttributes({}); setPrimaryLocationId("");
       }
       else if (response.code === "catalog_access_required" || response.code === "license_required") { onAccessRequired(response.message); }
       else if (response.code === "invalid_attribute_value") {
@@ -219,11 +219,11 @@ function OnboardingForm({ onBack, acceptedMutations, onLock, onAccessRequired, l
           dispatch({ type: "product_failed", requestId: id, message });
         }
       } else {
-        const priceField = response.code === "invalid_purchase_price" ? "purchase-price" : response.code === "invalid_sale_price" ? "list-price" : ["invalid_minimum_sale_price", "minimum_sale_price_exceeds_sale_price"].includes(response.code) ? "minimum-price" : response.code === "invalid_opening_quantity" ? "stock" : null;
+        const priceField = response.code === "invalid_purchase_price" ? "purchase-price" : response.code === "invalid_sale_price" ? "list-price" : response.code === "invalid_opening_quantity" ? "stock" : null;
         setRoutineOutcome(true);
         if (priceField) {
           setFieldError(priceField);
-          focus(priceField === "minimum-price" ? "minimum-sale-price" : priceField === "stock" ? "opening-stock" : priceField);
+          focus(priceField === "stock" ? "opening-stock" : priceField);
           dispatch({ type: "product_failed", requestId: id });
         } else {
           const message = response.code === "duplicate_sku" ? "Ya existe un producto con ese SKU." : response.code === "missing_category" ? "La categoría seleccionada ya no está disponible." : response.code === "invalid_product" ? "Revisá el SKU y el nombre del producto." : response.code === "missing_required_field" ? "Revisá los campos obligatorios de la categoría." : "No se pudo crear el producto.";
@@ -283,7 +283,7 @@ function OnboardingForm({ onBack, acceptedMutations, onLock, onAccessRequired, l
         h("div", { "data-ui-onboarding-price-fields": true },
         h(Field, { kind: "money", label: "Precio de compra ($)", hint: "Opcional; dejalo vacío si desconocés el costo. Sin costo no se puede calcular el margen; no se inventa un valor. Usá coma decimal.", error: fieldError === "purchase-price" ? "Ingresá un precio de compra positivo y válido en $." : undefined, control: h("input", { id: "purchase-price", value: purchasePrice, disabled: pending, onChange: (event: ChangeEvent<HTMLInputElement>) => setPurchasePrice(event.target.value) }) } as never),
         h(Field, { kind: "money", label: "Precio de venta ($)", hint: "Usá coma decimal; se envían centavos enteros.", error: fieldError === "list-price" ? "Ingresá un precio de venta válido en $." : undefined, control: h("input", { id: "list-price", value: listPrice, disabled: pending, onChange: (event: ChangeEvent<HTMLInputElement>) => setListPrice(event.target.value) }) } as never),
-            h(Field, { kind: "money", label: "Precio mínimo de venta ($)", hint: "No puede superar el precio de venta.", error: fieldError === "minimum-price" ? "Ingresá un precio mínimo válido y menor o igual al precio de venta." : undefined, control: h("input", { id: "minimum-sale-price", value: minimumSalePrice, disabled: pending, onChange: (event: ChangeEvent<HTMLInputElement>) => setMinimumSalePrice(event.target.value) }) } as never))),
+        )),
         h("fieldset", { "data-ui-onboarding-stock": true }, h("legend", null, h("h3", null, "Stock")),
         h("div", { "data-ui-onboarding-stock-fields": true },
         h(Field, { kind: "quantity", label: "Stock inicial (unidades enteras)", hint: "Cantidad entera no negativa; podés crear el producto con 0 unidades.", error: fieldError === "stock" ? "Ingresá una cantidad entera no negativa." : undefined, control: h("input", { id: "opening-stock", min: 0, value: stock, disabled: pending, onChange: (event: ChangeEvent<HTMLInputElement>) => setStock(event.target.value) }) } as never),

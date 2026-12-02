@@ -1,3 +1,4 @@
+// demo: precio fijo — sin precio mínimo de venta y sin edición del precio de venta.
 import { createElement, type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
 
 import type { CatalogProductBrowseResult, ProductActivityState, ProductBrowserPage, ProductBrowserProduct, ProductStockState, SalesBrowseProduct, SalesProductOriginalLoader, SalesProductOriginalResponse } from "../../commands/catalog.ts";
@@ -141,8 +142,7 @@ export function SalesProductDetail({ product, thumbnails, loadOriginal, triggerR
           [["SKU", product.sku], ["Categoría", product.category_name], ["Stock", stockText(product)],
             ["Ubicación principal", product.primary_location_code || "Sin ubicación asignada"],
             ["Precio de venta", priceText(salePriceCentavos(product))],
-            ["Precio de compra", product.purchase_price_centavos === null ? "No registrado" : priceText(product.purchase_price_centavos)],
-            ["Precio mínimo de venta", priceText(product.minimum_sale_price_centavos)]].map(([label, value]) =>
+            ["Precio de compra", product.purchase_price_centavos === null ? "No registrado" : priceText(product.purchase_price_centavos)]].map(([label, value]) =>
             createElement("div", { key: label, "data-ui-sales-detail-fact": label }, createElement("dt", null, label), createElement("dd", null, value)))),
       ),
         createElement("dl", { "aria-label": "Atributos del producto", "data-ui-sales-product-detail-attributes": true }, product.attribute_values.flatMap((attribute) => [

@@ -1,3 +1,4 @@
+// demo: precio fijo — sin precio mínimo de venta y sin edición del precio de venta.
 import { createElement, useCallback, useId, useLayoutEffect, useRef, useState, type Dispatch, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
@@ -129,7 +130,7 @@ export function InventoryOperationDialog({ state, dispatch, password, onPassword
   const whole = value.trim() !== "" && Number.isSafeInteger(Number(value)) && (entry ? Number(value) > 0 : Number(value) >= 0);
   const prices = stockEntryPrices(state);
   const projection = projectedBalance(state);
-  const change = (type: "entry_quantity_changed" | "physical_count_changed" | "purchase_price_changed" | "sale_price_changed" | "minimum_sale_price_changed" | "note_changed" | "reason_changed", value: string) => { if (!pending) dispatch({ type, value }); };
+  const change = (type: "entry_quantity_changed" | "physical_count_changed" | "purchase_price_changed" | "sale_price_changed" | "note_changed" | "reason_changed", value: string) => { if (!pending) dispatch({ type, value }); };
   return createPortal(createElement(ConfirmationDialog, {
     open: true, purpose: "routine", layout: "inventory", dialogId: "inventory-operation-dialog",
     title: "Operación de inventario", description: "Operaciones de entrada de stock y conteo físico.",
@@ -151,8 +152,6 @@ export function InventoryOperationDialog({ state, dispatch, password, onPassword
             control: createElement("input", { value: state.purchase_price, disabled: pending, onChange: (event) => change("purchase_price_changed", event.target.value) }) } as never),
           createElement(Field, { key: "sale", kind: "money", label: "Precio de venta ($)", error: state.sale_price && prices.sale === null ? "Ingresá un precio de venta positivo y válido." : undefined,
             control: createElement("input", { value: state.sale_price, disabled: pending, onChange: (event) => change("sale_price_changed", event.target.value) }) } as never),
-          createElement(Field, { key: "minimum", kind: "money", label: "Precio mínimo de venta ($)", error: state.minimum_sale_price && prices.minimum === null ? "Ingresá un precio mínimo de venta positivo y válido." : prices.valid || (!state.minimum_sale_price && !state.sale_price) ? undefined : "El precio mínimo no puede superar el precio de venta.",
-            control: createElement("input", { value: state.minimum_sale_price, disabled: pending, onChange: (event) => change("minimum_sale_price_changed", event.target.value) }) } as never),
         ] : []),
         createElement(Field, { kind: "text", label: entry ? "Nota (opcional)" : "Motivo", error: !entry && !state.reason.trim() ? "Ingresá el motivo del conteo físico." : undefined,
           control: createElement("input", { required: !entry, value: entry ? state.note : state.reason, disabled: pending, onChange: (event) => change(entry ? "note_changed" : "reason_changed", event.target.value) }) } as never),

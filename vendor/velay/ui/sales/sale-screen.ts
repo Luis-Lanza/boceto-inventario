@@ -1,3 +1,4 @@
+// demo: precio fijo — sin precio mínimo de venta y sin edición del precio de venta.
 import { useAppOperations } from "../app-operation-context.ts";
 import { createElement, useCallback, type FormEvent, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { browseSalesProducts, catalogProductImageCommands, type SalesBrowseProduct } from "../../commands/catalog.ts";
@@ -68,7 +69,7 @@ export function SaleScreen(props: SaleScreenProps) {
   const [checkoutDetailOpen, setCheckoutDetailOpen] = useState(false);
   const [checkoutDetailOpening, setCheckoutDetailOpening] = useState<CheckoutOpening | null>(null);
   const checkoutDetailSequence = useRef(0);
-  const cashRef = useRef<HTMLInputElement>(null), qrRef = useRef<HTMLInputElement>(null), draftRef = useRef<HTMLElement>(null), checkoutInitialFocusRef = useRef<HTMLInputElement>(null), checkoutTriggerRef = useRef<HTMLButtonElement>(null);
+  const cashRef = useRef<HTMLInputElement>(null), qrRef = useRef<HTMLInputElement>(null), draftRef = useRef<HTMLElement>(null), checkoutTriggerRef = useRef<HTMLButtonElement>(null);
   const searchSequence = useRef(0), browseThumbnailAttempt = useRef(0), browserRef = useRef(browser), mounted = useRef(true), focusSearchOnDraftMount = useRef(false);
   const locked = () => closingRef.current || session.getSnapshot().confirmation === "pending";
   browserRef.current = browser;
@@ -100,10 +101,6 @@ export function SaleScreen(props: SaleScreenProps) {
       if (thumbnails.some(Boolean)) setThumbnailCacheVersion((version) => version + 1);
     });
   }, [browser.result, browser.status]);
-  useEffect(() => {
-    if (state.focus_price_product_id === null || !mounted.current) return;
-    draftRef.current?.querySelector<HTMLInputElement>(`#sale-final-price-${state.focus_price_product_id}`)?.focus();
-  }, [state.focus_price_product_id]);
   useEffect(() => {
     if (persistedDetails || !focusSearchOnDraftMount.current || !mounted.current) return;
     const searchInput = draftRef.current?.querySelector<HTMLInputElement>('input[type="search"]');
@@ -181,7 +178,7 @@ export function SaleScreen(props: SaleScreenProps) {
   const lineCount = `${state.lines.length} ${state.lines.length === 1 ? "línea" : "líneas"}`;
   const pending = state.confirmation === "pending" || checkoutClosing;
   const addProduct = (product: SalesBrowseProduct) => draftDispatch({ type: "add_product", product });
-  const cartItems = state.lines.map((line, index) => createElement("li", { key: line.product_id, "data-ui-sale-cart-row": true, "data-ui-sales-checkout-item": true },
+  const cartItems = state.lines.map((line) => createElement("li", { key: line.product_id, "data-ui-sale-cart-row": true, "data-ui-sales-checkout-item": true },
     createElement("div", { "data-ui-sale-cart-primary": true },
       createElement("div", { "data-ui-sale-product": true },
         createElement("strong", null, line.product_name), createElement("span", { "data-ui-sku": true }, line.sku),
@@ -189,11 +186,7 @@ export function SaleScreen(props: SaleScreenProps) {
       createElement("div", { "data-ui-sale-price-facts": true },
         createElement("span", { "data-ui-sales-list-price": true },
           createElement("span", { "aria-hidden": true }, `Venta: ${formatBs(line.sale_price_centavos)}`),
-          createElement("span", { className: "sale-price-fact-accessible" }, `Precio de venta: ${formatBs(line.sale_price_centavos)}`)),
-        createElement("span", { "aria-hidden": true }, " · "),
-        createElement("span", { "data-ui-sales-minimum-price": true },
-          createElement("span", { "aria-hidden": true }, `Mín.: ${formatBs(line.minimum_price_centavos)}`),
-          createElement("span", { className: "sale-price-fact-accessible" }, `Precio mínimo de venta: ${formatBs(line.minimum_price_centavos)}`))),
+          createElement("span", { className: "sale-price-fact-accessible" }, `Precio de venta: ${formatBs(line.sale_price_centavos)}`))),
       createElement("span", { "data-ui-sales-purchase-price-reference": true }, `Precio de compra (referencia): ${line.product_snapshot.purchase_price_centavos === null ? "No registrado" : formatBs(line.product_snapshot.purchase_price_centavos)}`),
       createElement("div", { "data-ui-sales-cart-actions": true },
         createElement(Action, { variant: "tertiary", disabled: pending, onClick: (event: { currentTarget: HTMLElement }) => {
@@ -206,7 +199,6 @@ export function SaleScreen(props: SaleScreenProps) {
         createElement(Action, { variant: "tertiary", "aria-label": `Quitar ${line.product_name}`, disabled: pending, onClick: () => draftDispatch({ type: "remove_product", product_id: line.product_id }) }, "Quitar"))),
     createElement("div", { "data-ui-sale-cart-controls": true },
       createElement(Field, { kind: "quantity", label: `Cantidad de ${line.product_name}`, error: state.feedback === "Ingresá una cantidad entera mayor que cero." ? state.feedback : undefined, control: createElement("input", { min: 1, value: line.quantity, disabled: pending, onChange: (event) => draftDispatch({ type: "line_quantity_changed", product_id: line.product_id, value: event.target.value }) }) } as never),
-      createElement(Field, { kind: "money", label: "Precio de venta ($)", error: state.price_errors[line.product_id], control: createElement("input", { id: `sale-final-price-${line.product_id}`, ref: index === 0 ? checkoutInitialFocusRef : undefined, value: line.final_price_input, disabled: pending, onChange: (event) => draftDispatch({ type: "line_final_price_changed", product_id: line.product_id, value: event.target.value }) }) } as never),
       createElement("p", { "data-ui-sale-subtotal": true }, createElement("span", { "data-ui-money": true }, `Subtotal: ${formatBs(draftLineSubtotalCentavos(line))}`)))));
   const checkoutContent = (onDiscard: () => void) => createElement("div", {
     "data-ui-checkout-content": true,
@@ -268,5 +260,5 @@ export function SaleScreen(props: SaleScreenProps) {
       setCheckoutDetail(null);
       void browsePage("", null, 1);
     } }) : null,
-    createElement(CheckoutDialog, { opening: checkoutOpening, retire: !!persistedDetails, onClosingChange: closingChanged, invokerRef: checkoutTriggerRef, open: checkoutOpen, title: "Revisar y cobrar", description: "Revisá los productos, los precios y los medios de pago antes de confirmar la venta.", pending: state.confirmation === "pending", confirmDisabled: state.lines.length === 0, initialFocusRef: checkoutInitialFocusRef, confirmLabel: "Confirmar venta", pendingLabel: "Confirmando…", onCancel: () => !checkoutDetail && !pending && !locked() && setCheckoutOpen(false), onConfirm: confirm, restoreFocusFallback: () => draftRef.current?.querySelector<HTMLInputElement>('input[type="search"]') ?? null, children: (close) => checkoutContent(() => close(discardDraft)) }));
+    createElement(CheckoutDialog, { opening: checkoutOpening, retire: !!persistedDetails, onClosingChange: closingChanged, invokerRef: checkoutTriggerRef, open: checkoutOpen, title: "Revisar y cobrar", description: "Revisá los productos, los precios y los medios de pago antes de confirmar la venta.", pending: state.confirmation === "pending", confirmDisabled: state.lines.length === 0, confirmLabel: "Confirmar venta", pendingLabel: "Confirmando…", onCancel: () => !checkoutDetail && !pending && !locked() && setCheckoutOpen(false), onConfirm: confirm, restoreFocusFallback: () => draftRef.current?.querySelector<HTMLInputElement>('input[type="search"]') ?? null, children: (close) => checkoutContent(() => close(discardDraft)) }));
 }
