@@ -67,12 +67,20 @@
    subtitle in Inventario — so the two visible cards began at different heights. Each rail
    is pushed down by exactly that heading block (40px and 66px, measured) so the cards line
    up. Below 960px the product stacks the columns and the offset is dropped. */
+:root {
+  /* Height of each screen's section heading, which sits above the search card and below
+     the rail's top. Re-measure with a headless browser (rail top minus search card top)
+     whenever that copy or its typography changes. */
+  --demo-sales-rail-offset: 40px;
+  --demo-inventory-rail-offset: 66px;
+}
+
 @media (min-width: 961px) {
   [data-ui-sale-layout] > [data-ui-panel]:has(> [data-ui-sale-summary]) {
-    margin-block-start: 40px;
+    margin-block-start: var(--demo-sales-rail-offset);
   }
 
   [data-ui-inventory-layout] > [data-ui-panel][data-ui-inventory-alert-panel] {
-    margin-block-start: 66px;
+    margin-block-start: var(--demo-inventory-rail-offset);
   }
 }
