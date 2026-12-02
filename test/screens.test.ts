@@ -233,8 +233,8 @@ test("the catalog edit dialog opens, aligns and saves the selected record", asyn
   const demoCss = readFileSync("src/demo.css", "utf8");
   for (const [rule, why] of [
     [/\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] fieldset > div:only-of-type > label \{[^}]*clip-path: inset\(50%\)/, "the redundant segment label must stay visually hidden"],
-    [/\[data-ui-location-picker\] \{[^}]*margin-block: 0/, "the picker's 12px block margin must stay removed"],
-    [/fieldset > legend \{[^}]*margin: 0 0 var\(--space-2\)/, "the legend must keep the field's 8px gap to its control"],
+    [/\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] \{[^}]*margin-block: 0/, "the picker's 12px block margin must stay removed inside the dialog"],
+    [/\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] > fieldset > legend \{[^}]*margin: 0 0 var\(--space-2\)/, "the legend must keep the field's 8px gap to its control"],
   ] as Array<[RegExp, string]>) {
     assert.match(demoCss, rule, `src/demo.css lost an alignment rule: ${why}`);
   }
