@@ -73,8 +73,9 @@ export const inventoryRoutes = {
     if (typeof request.sale_price_centavos === "number") {
       product.sale_price_centavos = request.sale_price_centavos;
       product.list_price_centavos = request.sale_price_centavos;
+      // No price floor in the demo: the decoder-required minimum follows the sale price.
+      product.minimum_sale_price_centavos = request.sale_price_centavos;
     }
-    if (typeof request.minimum_sale_price_centavos === "number") product.minimum_sale_price_centavos = request.minimum_sale_price_centavos;
     return applyQuantityChange({
       productId,
       delta: quantity,

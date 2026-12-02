@@ -145,8 +145,9 @@ export function createSeedState(now: Date = new Date()): DemoState {
       purchase_price_centavos: purchase,
       sale_price_centavos: sale,
       list_price_centavos: sale,
-      // Rounded to the nearest $100 so the negotiated-price dialog shows clean numbers.
-      minimum_sale_price_centavos: Math.max(10_000, Math.round((sale * 0.85) / 10_000) * 10_000),
+      // The demo only has purchase and sale price: the decoder-required minimum key
+      // tracks the sale price instead of deriving a lower floor.
+      minimum_sale_price_centavos: sale,
       primary_location_id: locationByCode.get(locationCode)?.location_id ?? null,
       attribute_values: Object.entries(attributes).flatMap(([label, value]) => {
         const definition = category?.attribute_definitions.find((candidate) => candidate.label === label);

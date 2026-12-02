@@ -53,7 +53,8 @@ function productDetail(product: DemoProduct) {
     name: product.name,
     purchase_price_centavos: product.purchase_price_centavos,
     sale_price_centavos: product.sale_price_centavos,
-    minimum_sale_price_centavos: product.minimum_sale_price_centavos,
+    // No price floor in the demo: the key the decoders require mirrors the sale price.
+    minimum_sale_price_centavos: product.sale_price_centavos,
     low_stock_threshold: product.low_stock_threshold,
     primary_location_id: product.primary_location_id,
     activity: activityOf(product.active),
@@ -63,11 +64,9 @@ function productDetail(product: DemoProduct) {
   };
 }
 
-function validateProductPrices(purchase: unknown, sale: unknown, minimum: unknown) {
+function validateProductPrices(purchase: unknown, sale: unknown) {
   if (purchase !== null && !validPrice(purchase)) return catalogError(CATALOG_ERROR.INVALID_PURCHASE, "El precio de compra tiene que ser un entero positivo.");
   if (!validPrice(sale)) return catalogError(CATALOG_ERROR.INVALID_SALE, "El precio de venta tiene que ser un entero positivo.");
-  if (!validPrice(minimum)) return catalogError(CATALOG_ERROR.INVALID_MINIMUM, "El precio mínimo tiene que ser un entero positivo.");
-  if (minimum > sale) return catalogError(CATALOG_ERROR.MINIMUM_ABOVE_SALE, "El precio mínimo no puede superar el precio de venta.");
   return null;
 }
 
@@ -201,7 +200,9 @@ export const catalogRoutes = {
     if (demo.products.some((candidate) => candidate.product_id !== product.product_id && candidate.sku.toLowerCase() === sku.toLowerCase())) {
       return catalogError(CATALOG_ERROR.DUPLICATE_SKU, "Ya existe un producto con ese SKU.");
     }
-    const priceError = validateProductPrices(request.purchase_price_centavos ?? null, request.sale_price_centavos, request.minimum_sale_price_centavos);
+    // The request still carries `minimum_sale_price_centavos` (the decoder requires it)
+    // but the demo has no floor, so it is not validated and always follows the sale price.
+    const priceError = validateProductPrices(request.purchase_price_centavos ?? null, request.sale_price_centavos);
     if (priceError) return priceError;
 
     product.sku = sku;
@@ -209,7 +210,7 @@ export const catalogRoutes = {
     product.purchase_price_centavos = typeof request.purchase_price_centavos === "number" ? request.purchase_price_centavos : 0;
     product.sale_price_centavos = request.sale_price_centavos as number;
     product.list_price_centavos = request.sale_price_centavos as number;
-    product.minimum_sale_price_centavos = request.minimum_sale_price_centavos as number;
+    product.minimum_sale_price_centavos = request.sale_price_centavos as number;
     if (typeof request.low_stock_threshold === "number" && request.low_stock_threshold > 0) product.low_stock_threshold = request.low_stock_threshold;
     if (Array.isArray(request.attribute_values)) {
       product.attribute_values = request.attribute_values.flatMap((value) => {

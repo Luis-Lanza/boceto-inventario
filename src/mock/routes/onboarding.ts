@@ -66,8 +66,6 @@ export const onboardingRoutes = {
     const purchase = request.purchase_price_centavos === null ? null : request.purchase_price_centavos;
     if (purchase !== null && !validPrice(purchase)) return { kind: "error", code: "invalid_purchase_price", message: "Purchase price must be a positive whole number of centavos." };
     if (!validPrice(request.sale_price_centavos)) return { kind: "error", code: "invalid_sale_price", message: "Sale price must be a positive whole number of centavos." };
-    if (!validPrice(request.minimum_sale_price_centavos)) return { kind: "error", code: "invalid_minimum_sale_price", message: "Minimum sale price must be a positive whole number of centavos." };
-    if ((request.minimum_sale_price_centavos as number) > (request.sale_price_centavos as number)) return { kind: "error", code: "minimum_sale_price_exceeds_sale_price", message: "Minimum sale price cannot exceed sale price." };
     const opening = typeof request.opening_quantity === "number" && Number.isSafeInteger(request.opening_quantity) && request.opening_quantity >= 0 ? request.opening_quantity : -1;
     if (opening < 0) return { kind: "error", code: "invalid_opening_quantity", message: "Opening stock must be a nonnegative whole number." };
 
@@ -82,7 +80,8 @@ export const onboardingRoutes = {
       purchase_price_centavos: (purchase ?? 0) as number,
       sale_price_centavos: request.sale_price_centavos as number,
       list_price_centavos: request.sale_price_centavos as number,
-      minimum_sale_price_centavos: request.minimum_sale_price_centavos as number,
+      // No price floor in the demo: the key the decoders require mirrors the sale price.
+      minimum_sale_price_centavos: request.sale_price_centavos as number,
       primary_location_id: null,
       attribute_values: (Array.isArray(request.attribute_values) ? request.attribute_values : []).flatMap((value) => {
         const entry = value as Record<string, unknown>;
@@ -100,7 +99,7 @@ export const onboardingRoutes = {
       category_name: category.name,
       purchase_price_centavos: purchase,
       sale_price_centavos: product.sale_price_centavos,
-      minimum_sale_price_centavos: product.minimum_sale_price_centavos,
+      minimum_sale_price_centavos: product.sale_price_centavos,
       low_stock_threshold: product.low_stock_threshold,
       available_quantity: product.available_quantity,
       active: product.active,

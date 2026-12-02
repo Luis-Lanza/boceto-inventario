@@ -83,7 +83,7 @@ function salesProduct(product: DemoProduct) {
     available_quantity: product.available_quantity,
     purchase_price_centavos: product.purchase_price_centavos,
     sale_price_centavos: product.sale_price_centavos,
-    minimum_sale_price_centavos: product.minimum_sale_price_centavos,
+    minimum_sale_price_centavos: product.sale_price_centavos,
     primary_location_code: locationCode(demo, product.primary_location_id),
     attribute_values: product.attribute_values.map((value) => ({
       definition_id: value.definition_id,
@@ -103,7 +103,7 @@ function inventoryProduct(product: DemoProduct) {
     category_name: categoryName(demo, product.category_id),
     available_quantity: product.available_quantity,
     sale_price_centavos: product.sale_price_centavos,
-    minimum_sale_price_centavos: product.minimum_sale_price_centavos,
+    minimum_sale_price_centavos: product.sale_price_centavos,
     primary_location_code: locationCode(demo, product.primary_location_id),
   };
 }
@@ -123,7 +123,7 @@ function catalogProduct(product: DemoProduct) {
     sale_price_centavos: product.sale_price_centavos,
     list_price_centavos: product.list_price_centavos,
     catalog_unit_price_centavos: product.list_price_centavos,
-    minimum_sale_price_centavos: product.minimum_sale_price_centavos,
+    minimum_sale_price_centavos: product.sale_price_centavos,
     primary_location_code: locationCode(demo, product.primary_location_id),
     attribute_values: product.attribute_values.map((value) => ({
       definition_id: value.definition_id,
@@ -178,7 +178,7 @@ export const productRoutes = {
         sale_price_centavos: product.sale_price_centavos,
         list_price_centavos: product.list_price_centavos,
         catalog_unit_price_centavos: product.list_price_centavos,
-        minimum_sale_price_centavos: product.minimum_sale_price_centavos,
+        minimum_sale_price_centavos: product.sale_price_centavos,
       }));
   },
 

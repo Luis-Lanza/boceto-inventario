@@ -1,10 +1,11 @@
 // Sale confirmation and the two post-sale corrections.
 //
 // Envelopes answer vendor/velay/commands/confirm-sale.ts and post-sale.ts exactly,
-// including the alternative conflict envelopes (`stale_catalog_record`,
-// `minimum_price_violation`) the sale screen knows how to resolve. A confirmed sale
-// writes the ledger and the sale in the same step, so the demo store stays coherent:
-// stock always equals the sum of the recorded movements.
+// including the alternative conflict envelope (`stale_catalog_record`) the sale screen
+// knows how to resolve. A confirmed sale writes the ledger and the sale in the same
+// step, so the demo store stays coherent: stock always equals the sum of the recorded
+// movements. The demo has no editable price, so a line is always charged the price it
+// captured, and that price has to be the product's current sale price.
 import {
   applyStockDelta,
   findProduct,
@@ -82,6 +83,8 @@ function readConfirmRequest(request: Record<string, unknown>): ConfirmRequest | 
       ? entry.captured_unit_price_centavos
       : entry.final_unit_price_centavos;
     if (!positiveInteger(finalPrice)) return "invalid_final_price";
+    // No editable price: the optional final price may only repeat what the line captured.
+    if (finalPrice !== entry.captured_unit_price_centavos) return "invalid_final_price";
     lines.push({
       product_id: entry.product_id,
       quantity: entry.quantity,
@@ -214,9 +217,6 @@ export const salesRoutes = {
       if ((requestedUnits.get(product.product_id) ?? 0) > product.available_quantity) return failure("insufficient_stock");
       if (line.captured_unit_price_centavos !== product.sale_price_centavos) {
         return { kind: "stale_catalog_record", product_id: product.product_id, current_unit_price_centavos: product.sale_price_centavos };
-      }
-      if (line.final_unit_price_centavos < product.minimum_sale_price_centavos) {
-        return { kind: "minimum_price_violation", product_id: product.product_id, current_minimum_unit_price_centavos: product.minimum_sale_price_centavos };
       }
     }
 

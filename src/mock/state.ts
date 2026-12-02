@@ -35,6 +35,11 @@ export interface DemoProduct {
   purchase_price_centavos: number;
   sale_price_centavos: number;
   list_price_centavos: number;
+  /**
+   * The demo has no price floor: this is always `sale_price_centavos`. The key stays
+   * because `vendor/velay/commands` requires it in browse, detail and creation
+   * responses.
+   */
   minimum_sale_price_centavos: number;
   primary_location_id: number | null;
   attribute_values: DemoAttributeValue[];
@@ -71,6 +76,7 @@ export interface DemoSaleLine {
   quantity: number;
   unit_sale_price_centavos: number;
   unit_cost_centavos: number;
+  /** Historical snapshot; the demo has no floor, so it equals `unit_sale_price_centavos`. */
   minimum_unit_price_snapshot_centavos: number;
   list_price_snapshot_centavos: number;
   returned_quantity: number;

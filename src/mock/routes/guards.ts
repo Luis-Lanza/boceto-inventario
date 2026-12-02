@@ -13,8 +13,6 @@ export const CATALOG_ERROR = {
   UNAVAILABLE: "catalog_unavailable",
   INVALID_PURCHASE: "invalid_purchase_price",
   INVALID_SALE: "invalid_sale_price",
-  INVALID_MINIMUM: "invalid_minimum_sale_price",
-  MINIMUM_ABOVE_SALE: "minimum_sale_price_exceeds_sale_price",
   PERSISTENCE: "persistence_failure",
 } as const;
 
