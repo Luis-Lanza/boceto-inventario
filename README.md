@@ -54,21 +54,54 @@ sesión. Al recargar la página, o con el botón **Reiniciar**, vuelve al estado
 
 ## Datos de ejemplo
 
-`src/mock/seed.ts`: 30 productos de bar (whisky, vodka, gin, ron, tequila, cerveza,
-vinos, espumantes, mixers e insumos), 5 ubicaciones (barra, terraza, depósito, cava,
-freezer) y unas dos semanas de ventas. Algunos productos quedan a propósito en cero o
-en su mínimo para que las alertas de stock tengan algo que mostrar.
+`src/mock/seed.ts`: 30 productos de un bar del norte argentino — Quilmes, Andes Origen,
+Patagonia, Schneider, Imperial y Ortuzar por unidad, fernet (y el combo con Coca-Cola),
+whisky, vodka, gin, ron y tequila de barra, torrontés y Malbec de Cafayate para la cava,
+mixers (Coca-Cola, Sprite, tónica, Paso de los Toros, guaraná, sifón de soda, Red Bull)
+e insumos — con 5 ubicaciones (barra, terraza, depósito, cava, freezer) y unas dos
+semanas de ventas. Algunos productos quedan a propósito en cero o en su mínimo para que
+las alertas de stock tengan algo que mostrar.
 
-Los importes están en **centavos** y la interfaz los muestra en **Bs**, que es la
-moneda del producto. Si la demo va para un cliente de otra plaza, es el único detalle
-de copy a revisar (`formatBs` en las pantallas del producto).
+Los importes están en **centavos de peso argentino** y se muestran como `$ 52.000,00`:
+símbolo del peso, separador de miles y coma decimal. El producto original está pensado
+para bolivianos (`Bs`), así que el símbolo y el agrupado los aplica el vendoring
+(`rewireDemoCurrency()` en `scripts/sync-velay.mjs`), no una edición a mano del código
+de Velay. Los campos de entrada siguen trabajando sin agrupar (`52000,00`) para que el
+parser acepte lo que se teclea.
+
+## Fotos de productos
+
+Cada producto tiene una foto real de su marca. Vienen de Wikimedia Commons (licencias CC
+y dominio público, con autoría en [`PHOTO-CREDITS.md`](PHOTO-CREDITS.md)), se normalizan
+a JPEG de 360 px y se commitean como base64 en `src/mock/photos.generated.ts`: la demo
+publicada no depende de la red ni de un servicio de imágenes.
+
+Se responden por los mismos comandos que usa el escritorio
+(`sales_product_image_thumbnail_command`, `sales_product_image_original_command`,
+`catalog_product_image_thumbnail_command`), así que las pantallas reciben un `data:` URL
+igual que en producción y ninguna queda con el cartel "Sin imagen".
+
+```bash
+npm run photos             # regenera las que falten (cachea en .cache/)
+npm run photos -- --fresh  # vuelve a bajar todas
+```
+
+Si hace falta sumar un producto, agregá su fila en `PHOTOS` dentro de
+`scripts/fetch-drink-photos.mjs` con el título exacto del archivo en Commons y volvé a
+correr `npm run photos`.
 
 ## Cómo se extrajo el frontend
 
 `scripts/sync-velay.mjs` copia `src/ui` y `src/commands` desde el repo de Velay a
 `vendor/velay/`, sin tests, y reescribe el import de `@tauri-apps/api/core` hacia
-`src/mock/core.ts`. Esa reescritura es la única modificación: es la frontera nativa
-completa. Velay nunca se modifica.
+`src/mock/core.ts`: esa es la frontera nativa completa. En la misma pasada cambia la
+marca de la barra lateral (SPELLWARE) y la moneda (`$` en pesos argentinos). Velay nunca
+se modifica, y si un ancla deja de coincidir el sync falla en vez de mostrar algo
+equivocado.
+
+```bash
+node scripts/sync-velay.mjs --rewire-only     # reaplica marca y moneda sin leer Velay
+```
 
 ```bash
 npm run sync:velay                          # usa /home/luis/velay/ventas_inventario
