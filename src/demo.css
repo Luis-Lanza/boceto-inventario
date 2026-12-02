@@ -1,11 +1,15 @@
-/* Demo-only layout fix, kept out of the vendored tree so Velay's own UI stays
+/* Demo-only layout fixes, kept out of the vendored tree so Velay's own UI stays
    byte-identical.
 
-   The catalog edit dialog renders "Umbral de stock bajo" and "Ubicación principal" side
-   by side. The location control is a fieldset with a legend plus one label per schema
-   segment ("Zona"), and that extra line pushed its select one row below the input next
-   to it. The label stays in the accessibility tree; only its line is removed, so a
-   single-segment schema lines up. With two or more segments every label returns. */
+   The catalog edit dialog puts "Umbral de stock bajo" and "Ubicación principal" side by
+   side. The first is a plain field (label, 8px gap, control, 8px gap, hint); the second
+   is a LocationPicker whose fieldset adds a legend with a 12px bottom margin and one
+   label per schema segment. Both differences pushed its select below the input beside it.
+
+   1. In a single-segment schema the segment label duplicates the legend, so it stays in
+      the accessibility tree but loses its line box. Two or more segments keep it.
+   2. The fieldset keeps the same 8px rhythm as a field, so the select lands on the same
+      row as the input and the hint on the same row as the other hint. */
 [data-ui-catalog-edit-dialog] [data-ui-location-picker] fieldset > div:only-of-type > label {
   position: absolute;
   inline-size: 1px;
@@ -15,4 +19,26 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* The picker itself carries a 12px block margin that the field beside it does not. */
+[data-ui-catalog-edit-dialog] [data-ui-location-picker] {
+  margin-block: 0;
+}
+
+[data-ui-catalog-edit-dialog] [data-ui-location-picker] > fieldset {
+  gap: var(--space-2);
+}
+
+/* A legend inside a grid fieldset is not a grid item, so the fieldset's gap never
+   separates it from the control: it needs the same 8px a field puts below its label. */
+[data-ui-catalog-edit-dialog] [data-ui-location-picker] > fieldset > legend {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+}
+
+[data-ui-catalog-edit-dialog] [data-ui-location-picker] > fieldset > [data-ui-location-picker-status] {
+  margin-block: 0;
 }

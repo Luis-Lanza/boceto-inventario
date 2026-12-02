@@ -230,11 +230,14 @@ test("the catalog edit dialog opens, aligns and saves the selected record", asyn
   assert.equal(segmentLabel?.textContent?.trim(), "Zona");
   // jsdom does not apply the imported stylesheet, so pin the rule and its import
   // instead: deleting either would otherwise leave this test green.
-  assert.match(
-    readFileSync("src/demo.css", "utf8"),
-    /\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] fieldset > div:only-of-type > label \{[^}]*clip-path: inset\(50%\)/,
-    "src/demo.css lost the location alignment rule",
-  );
+  const demoCss = readFileSync("src/demo.css", "utf8");
+  for (const [rule, why] of [
+    [/\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] fieldset > div:only-of-type > label \{[^}]*clip-path: inset\(50%\)/, "the redundant segment label must stay visually hidden"],
+    [/\[data-ui-location-picker\] \{[^}]*margin-block: 0/, "the picker's 12px block margin must stay removed"],
+    [/fieldset > legend \{[^}]*margin: 0 0 var\(--space-2\)/, "the legend must keep the field's 8px gap to its control"],
+  ] as Array<[RegExp, string]>) {
+    assert.match(demoCss, rule, `src/demo.css lost an alignment rule: ${why}`);
+  }
   assert.match(readFileSync("src/main.ts", "utf8"), /import "\.\/demo\.css";/, "src/main.ts stopped loading src/demo.css");
 
   // Saving goes through the same revision the dialog just read: the renamed product
