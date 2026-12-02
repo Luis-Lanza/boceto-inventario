@@ -168,8 +168,10 @@ function report({ rewired, brand, currency }) {
 }
 
 if (process.argv.includes("--rewire-only")) {
+  const brand = await rewireDemoBranding();
   const currency = await rewireDemoCurrency();
   console.log(`Rewired the vendored copy in place: ${vendoredRoot}`);
+  console.log(`  shell brand: -> ${brand}`);
   console.log(`  currency: ${currency.formatters} formatters + ${currency.tokens} labels -> ${currency.symbol} (${currency.locale})`);
   process.exit(0);
 }
