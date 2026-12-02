@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "sync:velay": "node scripts/sync-velay.mjs",
-    "test": "tsx --test --import ./test/dom.ts test/*.test.ts"
+    "test": "tsx --test --import ./test/dom.ts test/*.test.ts",
+    "photos": "node scripts/fetch-drink-photos.mjs"
   },
   "dependencies": {
     "gsap": "3.15.0",

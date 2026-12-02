@@ -11,6 +11,7 @@ import {
   state,
   type DemoProduct,
 } from "../store.ts";
+import { DEMO_PHOTOS_BASE64 } from "../photos.generated.ts";
 import { nextRevision, requireCatalogAccess } from "./guards.ts";
 
 const MAX_PAGE_SIZE = 50;
@@ -54,6 +55,22 @@ function page<T>(rows: T[], filters: BrowseFilters) {
   const total_pages = total === 0 ? 0 : Math.ceil(total / filters.page_size);
   const start = (filters.page - 1) * filters.page_size;
   return { rows: rows.slice(start, start + filters.page_size), total, total_pages };
+}
+
+// Product photos are keyed by SKU: the demo store has no image table, and a SKU is the
+// stable identity the seed and the generated photo set share.
+function productPhoto(product: DemoProduct): string | null {
+  return DEMO_PHOTOS_BASE64[product.sku] ?? null;
+}
+
+// Sales and inventory browse only carry product_id, so `unavailable` is the right answer
+// when a product has no picture: the UI renders that as its own "sin imagen" state.
+function salesImageResponse(payload: Record<string, unknown>) {
+  const request = (payload.request ?? {}) as Record<string, unknown>;
+  const product = findProduct(state(), Number(request.product_id));
+  const bytes = product ? productPhoto(product) : null;
+  if (!product || !bytes) return { kind: "unavailable" as const };
+  return { kind: "success" as const, product_id: product.product_id, mime_type: "image/jpeg" as const, encoding: "base64" as const, bytes };
 }
 
 function categories() {
@@ -172,11 +189,23 @@ export const productRoutes = {
   },
 
   // ---- images ----------------------------------------------------------------
-  // The desktop app stores product photos on disk; a demo has none, and the UI
-  // already renders that case as its own "sin imagen" state.
-  sales_product_image_thumbnail_command: () => ({ kind: "unavailable" }),
-  sales_product_image_original_command: () => ({ kind: "unavailable" }),
-  catalog_product_image_thumbnail_command: () => ({ kind: "error", code: "image_unavailable", message: "This product image is unavailable." }),
+  // The desktop app reads product photos from disk. The demo ships real product shots
+  // as base64 JPEGs (src/mock/photos.generated.ts) and answers with them through the
+  // same commands, so every screen renders a picture instead of its placeholder.
+  sales_product_image_thumbnail_command: (payload: Record<string, unknown>) => salesImageResponse(payload),
+  sales_product_image_original_command: (payload: Record<string, unknown>) => salesImageResponse(payload),
+  catalog_product_image_thumbnail_command: (payload: Record<string, unknown>) => {
+    const request = (payload.request ?? {}) as Record<string, unknown>;
+    const product = findProduct(state(), Number(request.product_id));
+    const bytes = product ? productPhoto(product) : null;
+    if (!product || !bytes) return { kind: "error", code: "image_unavailable", message: "This product image is unavailable." };
+    // The screen sends the revision it rendered. Serving the current photo under a stale
+    // revision would hide a real catalog conflict the product itself reports.
+    if (request.expected_revision !== product.revision) {
+      return { kind: "error", code: "stale_catalog_record", message: "This catalog record changed. Reload and try again." };
+    }
+    return { kind: "success", product_id: product.product_id, revision: product.revision, mime_type: "image/jpeg", encoding: "base64", bytes };
+  },
   choose_product_image_command: () => ({ kind: "cancelled" }),
   remove_product_image_command: (payload: Record<string, unknown>) => {
     const blocked = requireCatalogAccess();
