@@ -108,9 +108,15 @@ nombre y la categoría cargados y sin banner de error). Guardar también verific
 editado aparece en el listado y no se dispara ningún banner.
 
 **L11** (review outcome): la revisión del candidato `e218e29..HEAD` cerró aprobada
-(`review-0e627da2d065b9d5`, tier medium, 79 líneas). Tres advisories no bloqueantes, dos de
-ellas aplicadas acá: R2-001/R3-001 (la regla `Moneda:` todavía tenía el `$` literal, así que
-el comentario "todo sale de las constantes" era mentira: ahora el patrón se arma con
-`escapeForRegExp(CURRENCY_SYMBOL)`) y R3-002 (L10 decía que el test verificaba guardar y el
-test sólo abría el diálogo: ahora edita el nombre, guarda y exige que el cambio llegue al
-listado sin banner de error).
+(`review-0e627da2d065b9d5`, tier medium, 79 líneas). Tres advisories no bloqueantes, todas
+aplicadas: R2-001 y R3-001 (mismo hallazgo, dos lentes: la regla `Moneda:` todavía tenía el
+`$` literal, así que el comentario "todo sale de las constantes" era mentira; ahora el patrón
+se arma con `escapeForRegExp(CURRENCY_SYMBOL)`) y R3-002 (L10 decía que el test verificaba
+guardar y el test sólo abría el diálogo: ahora edita el nombre, guarda y exige que el cambio
+llegue al listado sin banner de error).
+
+**L12** (review outcome): la revisión del fix de alineación cerró aprobada
+(`review-adbe7a27875ba878`, tier medium). Advisories aplicadas: el test se llama por lo que
+hace (abre, alinea y guarda), y el guard de CSS ahora fija la regla en `src/demo.css` y su
+import en `src/main.ts`, porque jsdom no aplica el stylesheet importado y borrar la regla
+dejaba el test en verde.

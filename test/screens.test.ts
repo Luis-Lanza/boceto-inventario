@@ -196,7 +196,7 @@ test("the photo set stays in sync with the seed, the credits and the fetch scrip
   }
 });
 
-test("the catalog edit dialog opens the selected record instead of an error", async () => {
+test("the catalog edit dialog opens, aligns and saves the selected record", async () => {
   resetDemoState();
   // The screen asks for the flat metadata record; an envelope the decoder does not
   // recognise makes every product uneditable.
@@ -228,6 +228,14 @@ test("the catalog edit dialog opens the selected record instead of an error", as
   const segmentLabel = document.querySelector('[data-ui-catalog-edit-dialog] [data-ui-location-picker] fieldset > div:only-of-type > label');
   assert.ok(segmentLabel, "the location segment label the alignment rule targets is gone");
   assert.equal(segmentLabel?.textContent?.trim(), "Zona");
+  // jsdom does not apply the imported stylesheet, so pin the rule and its import
+  // instead: deleting either would otherwise leave this test green.
+  assert.match(
+    readFileSync("src/demo.css", "utf8"),
+    /\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] fieldset > div:only-of-type > label \{[^}]*clip-path: inset\(50%\)/,
+    "src/demo.css lost the location alignment rule",
+  );
+  assert.match(readFileSync("src/main.ts", "utf8"), /import "\.\/demo\.css";/, "src/main.ts stopped loading src/demo.css");
 
   // Saving goes through the same revision the dialog just read: the renamed product
   // must reach the catalog with no failure banner.
