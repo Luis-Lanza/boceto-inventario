@@ -3,6 +3,7 @@
 // history. Both assert observable behavior through the public surface — the same
 // entry point a browser uses.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -15,6 +16,7 @@ import { confirmSale } from "../vendor/velay/commands/confirm-sale.ts";
 import { salesHistoryCommands } from "../vendor/velay/commands/sales-history.ts";
 import { dashboardCommands } from "../vendor/velay/commands/dashboard.ts";
 import { browseProducts, catalogProductImageCommands } from "../vendor/velay/commands/catalog.ts";
+import { DEMO_PHOTOS_BASE64 } from "../src/mock/photos.generated.ts";
 import { formatBs, formatBsInput, parseOptionalBs } from "../vendor/velay/ui/sales/sale-flow.ts";
 
 const NAV = ["Métricas", "Ventas", "Inventario", "Catálogo", "Alta de productos", "Historial de ventas", "Reportes", "Copia y restauración"];
@@ -56,11 +58,12 @@ test("every screen renders real seeded data without an unregistered command", as
     }
 
     // The complaint this fixes: every product row fell back to the image placeholder.
-    await user.click(await screen.findByRole("button", { name: /^Catálogo/ }));
-    await waitFor(
-      () => assert.equal(document.querySelectorAll('[aria-label="Sin imagen"]').length, 0, "a product still renders the image placeholder"),
-      { timeout: 3000 },
-    );
+    const placeholders = () => document.querySelectorAll('[aria-label="Sin imagen"]').length;
+    for (const screenName of ["Ventas", "Inventario", "Catálogo"]) {
+      await user.click(await screen.findByRole("button", { name: new RegExp(`^${screenName}`) }));
+      await waitFor(() => assert.ok(document.querySelectorAll('img[src^="data:image/jpeg;base64,"]').length > 0, `${screenName} rendered no product image`), { timeout: 3000 });
+      assert.equal(placeholders(), 0, `${screenName} still renders the image placeholder`);
+    }
 
     const body = document.body.textContent ?? "";
     for (const failure of ["No se pudieron cargar", "No se pudo leer", "no mock route"]) {
@@ -141,6 +144,7 @@ test("every seeded product answers a real photo through the image commands", asy
     const original = await catalogProductImageCommands.salesOriginal(product.product_id);
     assert.equal(original.kind, "success", `${label} has no full-size image`);
   }
+  assert.equal((await catalogProductImageCommands.salesThumbnail(99_999)).kind, "unavailable", "an unknown product must not invent an image");
 });
 
 test("a stale catalog revision is reported instead of serving the current photo", async () => {
@@ -159,4 +163,22 @@ test("money renders in Argentine pesos and the inputs still parse what the user 
   assert.equal(formatBsInput(5_200_000), "52000,00");
   assert.equal(parseOptionalBs(formatBsInput(5_200_000)), 5_200_000);
   assert.equal(parseOptionalBs(formatBsInput(320_000)), 320_000);
+});
+
+test("the photo set stays in sync with the seed, the credits and the fetch script", async () => {
+  resetDemoState();
+  const page = await browseProducts({ page_size: 50 });
+  const skus = page.products.map((product) => product.sku).sort();
+  assert.deepEqual(Object.keys(DEMO_PHOTOS_BASE64).sort(), skus, "one photo entry per seeded SKU");
+  assert.equal(new Set(Object.values(DEMO_PHOTOS_BASE64)).size, skus.length, "two products share a photo");
+
+  const credits = readFileSync("PHOTO-CREDITS.md", "utf8");
+  const fetchScript = readFileSync("scripts/fetch-drink-photos.mjs", "utf8");
+  for (const sku of skus) {
+    const row = new RegExp(`^\\| ${sku} \\| \\[([^\\]]+)\\]\\(https://commons\\.wikimedia\\.org/wiki/Special:FilePath/\\S+\\) \\| ([^|]+) \\| ([^|]+) \\|$`, "m").exec(credits);
+    assert.ok(row, `${sku} has no PHOTO-CREDITS.md row`);
+    if (!row) continue;
+    assert.ok(row[2].trim() && row[3].trim(), `${sku} is credited without an author or license`);
+    assert.ok(fetchScript.includes(`{ sku: "${sku}", title: "File:${row[1]}"`), `${sku} fetches a different file than it credits`);
+  }
 });
