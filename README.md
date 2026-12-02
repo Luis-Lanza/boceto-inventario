@@ -62,6 +62,11 @@ e insumos — con 5 ubicaciones (barra, terraza, depósito, cava, freezer) y una
 semanas de ventas. Algunos productos quedan a propósito en cero o en su mínimo para que
 las alertas de stock tengan algo que mostrar.
 
+La demo maneja **dos precios por producto**: el de compra y el de venta. No hay precio
+mínimo ni edición del precio al cobrar: la venta sale siempre al precio de venta, y el
+mock rechaza cualquier intento de cobrar otro valor (el mínimo que exigen los decoders del
+producto se responde siempre igual al precio de venta).
+
 Los importes están en **centavos de peso argentino** y se muestran como `$ 52.000,00`:
 símbolo del peso, separador de miles y coma decimal. El producto original está pensado
 para bolivianos (`Bs`), así que el símbolo y el agrupado los aplica el vendoring
