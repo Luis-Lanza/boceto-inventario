@@ -1,0 +1,18 @@
+/* Demo-only layout fix, kept out of the vendored tree so Velay's own UI stays
+   byte-identical.
+
+   The catalog edit dialog renders "Umbral de stock bajo" and "Ubicación principal" side
+   by side. The location control is a fieldset with a legend plus one label per schema
+   segment ("Zona"), and that extra line pushed its select one row below the input next
+   to it. The label stays in the accessibility tree; only its line is removed, so a
+   single-segment schema lines up. With two or more segments every label returns. */
+[data-ui-catalog-edit-dialog] [data-ui-location-picker] fieldset > div:only-of-type > label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

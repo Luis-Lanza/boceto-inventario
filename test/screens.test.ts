@@ -223,6 +223,12 @@ test("the catalog edit dialog opens the selected record instead of an error", as
   assert.match(document.body.textContent ?? "", /Precio actual de compra/, "the dialog did not render the editable fields");
   assert.doesNotMatch(document.body.textContent ?? "", /No se pudo cargar el detalle del registro seleccionado/);
 
+  // src/demo.css collapses the redundant per-segment label so the location select lines
+  // up with the field beside it; the rule must still match a real element.
+  const segmentLabel = document.querySelector('[data-ui-catalog-edit-dialog] [data-ui-location-picker] fieldset > div:only-of-type > label');
+  assert.ok(segmentLabel, "the location segment label the alignment rule targets is gone");
+  assert.equal(segmentLabel?.textContent?.trim(), "Zona");
+
   // Saving goes through the same revision the dialog just read: the renamed product
   // must reach the catalog with no failure banner.
   const name = document.querySelector('input[value="Quilmes Cristal 1 L"]') as HTMLInputElement | null;
