@@ -3,6 +3,7 @@
 // history. Both assert observable behavior through the public surface — the same
 // entry point a browser uses.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
@@ -16,7 +17,7 @@ import { confirmSale } from "../vendor/velay/commands/confirm-sale.ts";
 import { salesHistoryCommands } from "../vendor/velay/commands/sales-history.ts";
 import { dashboardCommands } from "../vendor/velay/commands/dashboard.ts";
 import { browseProducts, catalogProductImageCommands } from "../vendor/velay/commands/catalog.ts";
-import { DEMO_PHOTOS_BASE64 } from "../src/mock/photos.generated.ts";
+import { DEMO_PHOTO_URLS } from "../src/mock/photos.generated.ts";
 import { formatBs, formatBsInput, parseOptionalBs } from "../vendor/velay/ui/sales/sale-flow.ts";
 
 const NAV = ["Métricas", "Ventas", "Inventario", "Catálogo", "Alta de productos", "Historial de ventas", "Reportes", "Copia y restauración"];
@@ -169,8 +170,19 @@ test("the photo set stays in sync with the seed, the credits and the fetch scrip
   resetDemoState();
   const page = await browseProducts({ page_size: 50 });
   const skus = page.products.map((product) => product.sku).sort();
-  assert.deepEqual(Object.keys(DEMO_PHOTOS_BASE64).sort(), skus, "one photo entry per seeded SKU");
-  assert.equal(new Set(Object.values(DEMO_PHOTOS_BASE64)).size, skus.length, "two products share a photo");
+  assert.deepEqual(Object.keys(DEMO_PHOTO_URLS).sort(), skus, "one photo entry per seeded SKU");
+
+  // Each entry points at a real JPEG committed next to the generated module: Vite turns
+  // the URL into a hashed asset, tsx resolves it to a file: URL, and the bytes on disk
+  // are what the runtime encoder serves.
+  const digests = skus.map((sku) => {
+    const url = DEMO_PHOTO_URLS[sku];
+    assert.equal(url.protocol, "file:", `${sku} did not resolve to a local file under tsx`);
+    const bytes = readFileSync(url);
+    assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], `${sku} is not a JPEG file`);
+    return createHash("sha256").update(bytes).digest("hex");
+  });
+  assert.equal(new Set(digests).size, skus.length, "two products share a photo");
 
   const credits = readFileSync("PHOTO-CREDITS.md", "utf8");
   const fetchScript = readFileSync("scripts/fetch-drink-photos.mjs", "utf8");

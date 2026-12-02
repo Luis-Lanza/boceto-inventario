@@ -11,7 +11,7 @@ import {
   state,
   type DemoProduct,
 } from "../store.ts";
-import { DEMO_PHOTOS_BASE64 } from "../photos.generated.ts";
+import { productPhotoBase64 } from "../photos.ts";
 import { nextRevision, requireCatalogAccess } from "./guards.ts";
 
 const MAX_PAGE_SIZE = 50;
@@ -57,18 +57,12 @@ function page<T>(rows: T[], filters: BrowseFilters) {
   return { rows: rows.slice(start, start + filters.page_size), total, total_pages };
 }
 
-// Product photos are keyed by SKU: the demo store has no image table, and a SKU is the
-// stable identity the seed and the generated photo set share.
-function productPhoto(product: DemoProduct): string | null {
-  return DEMO_PHOTOS_BASE64[product.sku] ?? null;
-}
-
 // Sales and inventory browse only carry product_id, so `unavailable` is the right answer
 // when a product has no picture: the UI renders that as its own "sin imagen" state.
-function salesImageResponse(payload: Record<string, unknown>) {
+async function salesImageResponse(payload: Record<string, unknown>) {
   const request = (payload.request ?? {}) as Record<string, unknown>;
   const product = findProduct(state(), Number(request.product_id));
-  const bytes = product ? productPhoto(product) : null;
+  const bytes = product ? await productPhotoBase64(product.sku) : null;
   if (!product || !bytes) return { kind: "unavailable" as const };
   return { kind: "success" as const, product_id: product.product_id, mime_type: "image/jpeg" as const, encoding: "base64" as const, bytes };
 }
@@ -190,14 +184,14 @@ export const productRoutes = {
 
   // ---- images ----------------------------------------------------------------
   // The desktop app reads product photos from disk. The demo ships real product shots
-  // as base64 JPEGs (src/mock/photos.generated.ts) and answers with them through the
-  // same commands, so every screen renders a picture instead of its placeholder.
+  // as JPEG assets (src/mock/photos/) and answers with them, encoded per SKU, through
+  // the same commands, so every screen renders a picture instead of its placeholder.
   sales_product_image_thumbnail_command: (payload: Record<string, unknown>) => salesImageResponse(payload),
   sales_product_image_original_command: (payload: Record<string, unknown>) => salesImageResponse(payload),
-  catalog_product_image_thumbnail_command: (payload: Record<string, unknown>) => {
+  catalog_product_image_thumbnail_command: async (payload: Record<string, unknown>) => {
     const request = (payload.request ?? {}) as Record<string, unknown>;
     const product = findProduct(state(), Number(request.product_id));
-    const bytes = product ? productPhoto(product) : null;
+    const bytes = product ? await productPhotoBase64(product.sku) : null;
     if (!product || !bytes) return { kind: "error", code: "image_unavailable", message: "This product image is unavailable." };
     // The screen sends the revision it rendered. Serving the current photo under a stale
     // revision would hide a real catalog conflict the product itself reports.

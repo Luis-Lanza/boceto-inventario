@@ -78,3 +78,12 @@ producto no tiene tabla de imágenes en la demo y el SKU es la identidad estable
 comparten el seed y el set de fotos. `choose_product_image_command` sigue devolviendo
 `cancelled`: en el navegador no hay selector de archivos del escritorio, y la demo no
 finge una edición de imagen que después no podría persistir.
+
+**L8** (decision): la revisión nativa de este candidato paró en `lens_context_budget_exceeded`
+porque `src/mock/photos.generated.ts` metía 521 kB de base64 en el diff, así que las fotos
+pasaron a ser JPEG binarios en `src/mock/photos/<SKU>.jpg` con un índice de 37 líneas
+(`DEMO_PHOTO_URLS`, un `new URL(..., import.meta.url)` por SKU) y la codificación base64 se
+hace en runtime en `src/mock/photos.ts` (rama `file:` para tsx, `fetch` para el navegador).
+Mismo comportamiento observable: los decoders siguen recibiendo JPEG base64 y las pantallas
+el mismo `data:` URL. Efecto lateral bueno: el JS de la demo bajó de 1 154 kB a 624 kB
+(179 kB gzip) y cada foto es un asset con hash propio.

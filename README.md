@@ -73,8 +73,14 @@ parser acepte lo que se teclea.
 
 Cada producto tiene una foto real de su marca. Vienen de Wikimedia Commons (licencias CC
 y dominio público, con autoría en [`PHOTO-CREDITS.md`](PHOTO-CREDITS.md)), se normalizan
-a JPEG de 360 px y se commitean como base64 en `src/mock/photos.generated.ts`: la demo
+a JPEG de 360 px y se commitean como binarios en `src/mock/photos/<SKU>.jpg`: la demo
 publicada no depende de la red ni de un servicio de imágenes.
+
+`src/mock/photos.generated.ts` es el índice generado: una entrada
+`new URL("./photos/CER-001.jpg", import.meta.url)` por producto, que Vite resuelve a la
+URL de un asset con hash y tsx a una `file:` URL. La base64 que exigen los comandos se
+codifica en runtime, una vez por SKU, en `src/mock/photos.ts`, así que las fotos se
+revisan como imágenes en vez de como una cadena enorme.
 
 Se responden por los mismos comandos que usa el escritorio
 (`sales_product_image_thumbnail_command`, `sales_product_image_original_command`,
