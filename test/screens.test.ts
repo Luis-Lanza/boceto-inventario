@@ -443,7 +443,10 @@ test("the catalog edit dialog opens, aligns and saves the selected record", asyn
     [/--demo-inventory-rail-offset: 66px/, "the inventory rail offset must stay at the measured 66px"],
     [/\[data-ui-sale-layout\] > \[data-ui-panel\]:has\(> \[data-ui-sale-summary\]\) \{[^}]*margin-block-start: var\(--demo-sales-rail-offset\)/, "the sales summary must start level with the search card"],
     [/\[data-ui-inventory-layout\] > \[data-ui-panel\]\[data-ui-inventory-alert-panel\] \{[^}]*margin-block-start: var\(--demo-inventory-rail-offset\)/, "the stock alerts panel must start level with the search card"],
-    [/\[data-ui-catalog-general\] > \[data-ui-field\] > label,\s*\[data-ui-catalog-edit-dialog\] \[data-ui-catalog-general\] \[data-ui-location-picker\] > fieldset > legend \{\s*min-block-size: 2lh/, "every label and legend in Datos generales must reserve the same two lines"],
+    // Each selector is required on its own: both must declare the two-line reservation,
+    // whether they share one rule or live in separate rules.
+    [/\[data-ui-catalog-general\] > \[data-ui-field\] > label[^{]*\{[^}]*min-block-size: 2lh/, "the field labels in Datos generales must reserve two lines"],
+    [/\[data-ui-catalog-general\] \[data-ui-location-picker\] > fieldset > legend[^{]*\{[^}]*min-block-size: 2lh/, "the location legend in Datos generales must reserve two lines"],
   ] as Array<[RegExp, string]>) {
     assert.match(demoCss, rule, `src/demo.css lost an alignment rule: ${why}`);
   }
