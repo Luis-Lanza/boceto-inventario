@@ -235,6 +235,8 @@ test("the catalog edit dialog opens, aligns and saves the selected record", asyn
     [/\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] fieldset > div:only-of-type > label \{[^}]*clip-path: inset\(50%\)/, "the redundant segment label must stay visually hidden"],
     [/\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] \{[^}]*margin-block: 0/, "the picker's 12px block margin must stay removed inside the dialog"],
     [/\[data-ui-catalog-edit-dialog\] \[data-ui-location-picker\] > fieldset > legend \{[^}]*margin: 0 0 var\(--space-2\)/, "the legend must keep the field's 8px gap to its control"],
+    [/\[data-ui-inventory-gallery\] \[data-ui-inventory-image-area\] \{[^}]*overflow: hidden/, "the inventory gallery image area must contain an out-of-shape photo"],
+    [/\[data-ui-inventory-gallery\] \[data-ui-inventory-image-area\] > img \{[^}]*object-fit: contain/, "the inventory gallery photo must letterbox, not stretch"],
   ] as Array<[RegExp, string]>) {
     assert.match(demoCss, rule, `src/demo.css lost an alignment rule: ${why}`);
   }

@@ -42,3 +42,22 @@
 [data-ui-catalog-edit-dialog] [data-ui-location-picker] > fieldset > [data-ui-location-picker-status] {
   margin-block: 0;
 }
+
+/* The inventory gallery gives its image area an aspect ratio but not the containment the
+   sales and catalog galleries use, so a photo whose intrinsic shape is not 3:4 (the
+   Quilmes label is 110x360) inflated the whole card and pushed its text out of view.
+   Mirroring the sales gallery keeps every card at 4:3 and letterboxes the photo. */
+[data-ui-inventory-gallery] [data-ui-inventory-image-area] {
+  display: grid;
+  min-inline-size: 0;
+  place-items: center;
+  overflow: hidden;
+  min-block-size: 0;
+}
+
+[data-ui-inventory-gallery] [data-ui-inventory-image-area] > img {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+}
