@@ -14,6 +14,8 @@ import { routedCommands } from "../src/mock/registry.ts";
 import { confirmSale } from "../vendor/velay/commands/confirm-sale.ts";
 import { salesHistoryCommands } from "../vendor/velay/commands/sales-history.ts";
 import { dashboardCommands } from "../vendor/velay/commands/dashboard.ts";
+import { browseProducts, catalogProductImageCommands } from "../vendor/velay/commands/catalog.ts";
+import { formatBs, formatBsInput, parseOptionalBs } from "../vendor/velay/ui/sales/sale-flow.ts";
 
 const NAV = ["Métricas", "Ventas", "Inventario", "Catálogo", "Alta de productos", "Historial de ventas", "Reportes", "Copia y restauración"];
 
@@ -29,7 +31,10 @@ function trackUnroutedCommands() {
   return { missing, restore: () => { console.error = original; } };
 }
 
-const money = (centavos: number) => `Bs ${Math.floor(centavos / 100)},${String(centavos % 100).padStart(2, "0")}`;
+// Argentine pesos: symbol and thousands grouping the demo presents, matching what the
+// vendored formatters render after the sync rewrites them.
+const money = (centavos: number) => `$ ${Math.floor(centavos / 100).toLocaleString("es-AR")},${String(centavos % 100).padStart(2, "0")}`;
+const MONEY = /^\$ \d{1,3}(\.\d{3})*,\d{2}$/;
 
 test("every screen renders real seeded data without an unregistered command", async () => {
   resetDemoState();
@@ -40,12 +45,22 @@ test("every screen renders real seeded data without an unregistered command", as
     await waitFor(() => assert.match(document.body.textContent ?? "", /Total efectivo/), { timeout: 5000 });
     const brand = document.querySelector("[data-ui-shell-identity]");
     assert.equal(brand?.textContent?.trim(), "SPELLWARE", "the sidebar shows the demo brand");
+    const currency = document.querySelector("[data-ui-dashboard-currency]");
+    assert.equal(currency?.textContent?.trim(), "Moneda: ARS ($)", "the demo reports Argentine pesos");
+    assert.ok(!(document.body.textContent ?? "").includes("Bs"), "no screen still renders bolivianos");
 
     const user = userEvent.setup();
     for (const label of NAV) {
       await user.click(await screen.findByRole("button", { name: new RegExp(`^${label}`) }));
       await waitFor(() => assert.equal(document.querySelectorAll("[data-ui-shell-content]").length, 1));
     }
+
+    // The complaint this fixes: every product row fell back to the image placeholder.
+    await user.click(await screen.findByRole("button", { name: /^Catálogo/ }));
+    await waitFor(
+      () => assert.equal(document.querySelectorAll('[aria-label="Sin imagen"]').length, 0, "a product still renders the image placeholder"),
+      { timeout: 3000 },
+    );
 
     const body = document.body.textContent ?? "";
     for (const failure of ["No se pudieron cargar", "No se pudo leer", "no mock route"]) {
@@ -65,12 +80,12 @@ test("a sale confirmed against the demo store lands in history and moves the das
 
   const sale = await confirmSale({
     request_id: crypto.randomUUID(),
-    lines: [{ product_id: 1, quantity: 2, captured_unit_price_centavos: 5_200_000 }],
-    payment: { amount_tendered_centavos: 11_000_000, qr_applied_centavos: null },
+    lines: [{ product_id: 1, quantity: 2, captured_unit_price_centavos: 320_000 }],
+    payment: { amount_tendered_centavos: 700_000, qr_applied_centavos: null },
   });
   assert.equal(sale.kind, "success", `confirmSale returned ${JSON.stringify(sale).slice(0, 200)}`);
   if (sale.kind !== "success") return;
-  assert.equal(sale.total_centavos, 10_400_000);
+  assert.equal(sale.total_centavos, 640_000);
 
   const today = new Date();
   const iso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -93,7 +108,7 @@ test("a sale confirmed against the demo store lands in history and moves the das
   if (after.kind === "success" && todayBefore) {
     assert.equal(after.report.today.metrics.effective_sale_count, todayBefore.effective_sale_count + 1);
     assert.equal(after.report.today.metrics.effective_total_centavos, todayBefore.effective_total_centavos + sale.total_centavos);
-    assert.match(money(after.report.today.metrics.effective_total_centavos), /^Bs \d+,\d{2}$/);
+    assert.match(money(after.report.today.metrics.effective_total_centavos), MONEY);
   }
 });
 
@@ -103,4 +118,45 @@ test("the demo answers a substantial part of the desktop command surface", () =>
   for (const required of ["confirm_sale_command", "list_sales_history_command", "dashboard_command", "list_movement_ledger_command", "create_backup_command"]) {
     assert.ok(routed.includes(required), `${required} is not routed`);
   }
+});
+
+test("every seeded product answers a real photo through the image commands", async () => {
+  resetDemoState();
+  const page = await browseProducts({ page_size: 50 });
+  assert.ok(page.products.length >= 25, `only ${page.products.length} products seeded`);
+
+  for (const product of page.products) {
+    const label = `${product.sku} (${product.name})`;
+    const thumbnail = await catalogProductImageCommands.thumbnail({ product_id: product.product_id, expected_revision: product.revision });
+    assert.equal(thumbnail.kind, "success", `${label} has no catalog thumbnail: ${JSON.stringify(thumbnail).slice(0, 160)}`);
+    if (thumbnail.kind !== "success") continue;
+    assert.equal(thumbnail.product_id, product.product_id);
+    assert.equal(thumbnail.revision, product.revision);
+    assert.match(thumbnail.src, /^data:image\/jpeg;base64,\/9j\//, `${label} is not a JPEG`);
+
+    const sales = await catalogProductImageCommands.salesThumbnail(product.product_id);
+    assert.equal(sales.kind, "success", `${label} has no sales thumbnail`);
+    if (sales.kind === "success") assert.equal(sales.src, thumbnail.src);
+
+    const original = await catalogProductImageCommands.salesOriginal(product.product_id);
+    assert.equal(original.kind, "success", `${label} has no full-size image`);
+  }
+});
+
+test("a stale catalog revision is reported instead of serving the current photo", async () => {
+  resetDemoState();
+  const stale = await catalogProductImageCommands.thumbnail({ product_id: 1, expected_revision: 99 });
+  assert.equal(stale.kind, "error");
+  if (stale.kind === "error") assert.equal(stale.code, "stale_catalog_record");
+});
+
+test("money renders in Argentine pesos and the inputs still parse what the user types", () => {
+  assert.equal(formatBs(5_200_000), "$ 52.000,00");
+  assert.equal(formatBs(320_000), "$ 3.200,00");
+  assert.equal(formatBs(99), "$ 0,99");
+  assert.match(money(1_850_000), MONEY);
+  // Money inputs stay ungrouped so the parser keeps accepting the typed amount.
+  assert.equal(formatBsInput(5_200_000), "52000,00");
+  assert.equal(parseOptionalBs(formatBsInput(5_200_000)), 5_200_000);
+  assert.equal(parseOptionalBs(formatBsInput(320_000)), 320_000);
 });

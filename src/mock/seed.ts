@@ -1,10 +1,11 @@
 // Bar / nightclub seed data for the client demo.
 //
-// Prices are in centavos of Bs, quantities are bottles/units, and the catalog is what
-// a venue actually carries: spirits by the bottle, beer by the case, wine and
-// sparkling for the cava, mixers, and bar supplies. A handful of products sit at zero
-// or at their low-stock threshold on purpose, so the stock-alert badges and the
-// "solo alertas" filter have something real to show.
+// Prices are in centavos of Argentine pesos (3_200_000 = $ 32.000,00), quantities are
+// bottles/units, and the catalog is what a bar in northern Argentina actually carries:
+// Quilmes, Andes, Patagonia, Imperial and Ortuzar by the unit, fernet, a few imported
+// spirits, torrontés and Cafayate Malbec for the cava, mixers, and bar supplies. A
+// handful of products sit at zero or at their low-stock threshold on purpose, so the
+// stock-alert badges and the "solo alertas" filter have something real to show.
 import {
   lineTotal,
   recordMovement,
@@ -28,10 +29,11 @@ const CATEGORY_SPECS: CategorySpec[] = [
   { name: "Gin", fields: [["Estilo", "option", true, ["London Dry", "Dry", "Old Tom"]], ["Botánicas", "text", false, []]] },
   { name: "Ron", fields: [["Origen", "text", false, []], ["Tipo", "option", true, ["Blanco", "Añejo", "Reserva"]]] },
   { name: "Tequila", fields: [["Origen", "text", false, []], ["Tipo", "option", true, ["Blanco", "Reposado", "Añejo"]]] },
+  { name: "Fernet", fields: [["Origen", "text", false, []], ["Presentación", "option", true, ["Botella", "Combo", "Trago"]]] },
   { name: "Cerveza", fields: [["Envase", "option", true, ["Botella", "Lata"]], ["Origen", "text", false, []]] },
   { name: "Vino", fields: [["Cepa", "option", true, ["Malbec", "Cabernet", "Chardonnay", "Torrontés"]], ["Cosecha", "number", false, []]] },
   { name: "Espumante", fields: [["Estilo", "option", true, ["Extra Brut", "Brut", "Rosé", "Dulce"]], ["Origen", "text", false, []]] },
-  { name: "Mixers", fields: [["Tipo", "text", false, []], ["Envase", "option", false, ["PET", "Lata", "Tetrabrik"]]] },
+  { name: "Mixers", fields: [["Tipo", "text", false, []], ["Envase", "option", false, ["PET", "Lata", "Tetrabrik", "Retornable"]]] },
   { name: "Insumos de barra", fields: [["Tipo", "text", false, []], ["Unidad", "text", false, []]] },
 ];
 
@@ -55,38 +57,38 @@ type SeedRow = [
   attributes: Record<string, string>,
 ];
 
-// Prices in centavos: 5_200_000 = Bs 52.000,00.
+// Prices in centavos of Argentine pesos: 3_200_000 = $ 32.000,00.
 const PRODUCTS: SeedRow[] = [
-  ["WKY-001", "Johnnie Walker Black Label 750 ml", "Whisky", 12, 4, 3_200_000, 5_200_000, "BARRA", { Origen: "Escocia", Añejamiento: "12 años" }],
-  ["WKY-002", "Jack Daniel's Old No. 7 700 ml", "Whisky", 8, 4, 2_800_000, 4_600_000, "BARRA", { Origen: "EE. UU.", Añejamiento: "4 años" }],
-  ["WKY-003", "Chivas Regal 12 años 750 ml", "Whisky", 3, 4, 3_400_000, 5_500_000, "DEPO", { Origen: "Escocia", Añejamiento: "12 años" }],
-  ["WKY-004", "Jameson Irish Whiskey 700 ml", "Whisky", 0, 4, 2_600_000, 4_200_000, "DEPO", { Origen: "Irlanda", Añejamiento: "3 años" }],
-  ["VDK-001", "Absolut Original 700 ml", "Vodka", 18, 6, 1_200_000, 2_100_000, "BARRA", { Origen: "Suecia", Sabor: "Neutro" }],
-  ["VDK-002", "Smirnoff Nº21 700 ml", "Vodka", 6, 6, 700_000, 1_300_000, "BARRA", { Origen: "Rusia", Sabor: "Neutro" }],
-  ["VDK-003", "Skyy Vodka 750 ml", "Vodka", 10, 6, 950_000, 1_700_000, "DEPO", { Origen: "EE. UU.", Sabor: "Neutro" }],
-  ["GIN-001", "Beefeater London Dry 700 ml", "Gin", 15, 5, 1_400_000, 2_400_000, "BARRA", { Estilo: "London Dry", Botánicas: "Enebro" }],
-  ["GIN-002", "Bombay Sapphire 750 ml", "Gin", 4, 5, 1_900_000, 3_200_000, "BARRA", { Estilo: "London Dry", Botánicas: "10 botánicas" }],
-  ["RON-001", "Bacardí Carta Blanca 750 ml", "Ron", 20, 6, 900_000, 1_600_000, "BARRA", { Origen: "Puerto Rico", Tipo: "Blanco" }],
-  ["RON-002", "Havana Club 7 años 700 ml", "Ron", 9, 4, 1_800_000, 3_000_000, "BARRA", { Origen: "Cuba", Tipo: "Añejo" }],
-  ["TEQ-001", "José Cuervo Especial 700 ml", "Tequila", 7, 4, 1_500_000, 2_600_000, "BARRA", { Origen: "México", Tipo: "Reposado" }],
-  ["TEQ-002", "Patrón Silver 750 ml", "Tequila", 2, 4, 4_200_000, 6_800_000, "DEPO", { Origen: "México", Tipo: "Blanco" }],
-  ["CER-001", "Corona Extra 330 ml", "Cerveza", 96, 24, 110_000, 220_000, "FREEZER", { Envase: "Botella", Origen: "México" }],
-  ["CER-002", "Stella Artois 330 ml", "Cerveza", 72, 24, 150_000, 290_000, "FREEZER", { Envase: "Botella", Origen: "Bélgica" }],
-  ["CER-003", "Heineken 330 ml", "Cerveza", 0, 24, 140_000, 270_000, "FREEZER", { Envase: "Botella", Origen: "Países Bajos" }],
-  ["CER-004", "Andes Origen Rubia 473 ml", "Cerveza", 48, 24, 90_000, 180_000, "FREEZER", { Envase: "Lata", Origen: "Argentina" }],
-  ["VIN-001", "Trapiche Oak Cask Malbec 750 ml", "Vino", 24, 6, 350_000, 680_000, "CAVA", { Cepa: "Malbec", Cosecha: "2023" }],
-  ["VIN-002", "Rutini Cabernet Sauvignon 750 ml", "Vino", 6, 6, 1_200_000, 2_100_000, "CAVA", { Cepa: "Cabernet", Cosecha: "2022" }],
-  ["VIN-003", "Alamos Chardonnay 750 ml", "Vino", 14, 6, 480_000, 890_000, "CAVA", { Cepa: "Chardonnay", Cosecha: "2023" }],
-  ["ESP-001", "Chandon Extra Brut 750 ml", "Espumante", 18, 6, 800_000, 1_500_000, "CAVA", { Estilo: "Extra Brut", Origen: "Argentina" }],
-  ["ESP-002", "Federico de Alvear Rosé 750 ml", "Espumante", 10, 6, 600_000, 1_200_000, "CAVA", { Estilo: "Rosé", Origen: "Argentina" }],
-  ["MIX-001", "Coca-Cola 2,25 L", "Mixers", 60, 20, 120_000, 240_000, "DEPO", { Tipo: "Gaseosa", Envase: "PET" }],
-  ["MIX-002", "Schweppes Agua Tónica 1,5 L", "Mixers", 36, 20, 130_000, 250_000, "DEPO", { Tipo: "Tónica", Envase: "PET" }],
-  ["MIX-003", "Jugo de arándanos 1 L", "Mixers", 14, 12, 180_000, 340_000, "BARRA2", { Tipo: "Jugo", Envase: "Tetrabrik" }],
-  ["MIX-004", "Red Bull 250 ml", "Mixers", 48, 24, 190_000, 380_000, "BARRA2", { Tipo: "Energizante", Envase: "Lata" }],
-  ["INS-001", "Hielo en bolsa 2 kg", "Insumos de barra", 40, 15, 50_000, 120_000, "DEPO", { Tipo: "Insumo", Unidad: "Bolsa" }],
-  ["INS-002", "Limón (kg)", "Insumos de barra", 12, 10, 90_000, 200_000, "BARRA", { Tipo: "Fresco", Unidad: "Kilogramo" }],
-  ["INS-003", "Azúcar (kg)", "Insumos de barra", 8, 5, 70_000, 150_000, "DEPO", { Tipo: "Insumo", Unidad: "Kilogramo" }],
-  ["INS-004", "Vasos de trago largo x50", "Insumos de barra", 4, 6, 400_000, 780_000, "DEPO", { Tipo: "Descartable", Unidad: "Pack" }],
+  ["CER-001", "Quilmes Cristal 1 L", "Cerveza", 60, 24, 180_000, 320_000, "FREEZER", { Envase: "Botella", Origen: "Argentina" }],
+  ["CER-002", "Andes Origen Negra 473 ml", "Cerveza", 48, 24, 130_000, 250_000, "FREEZER", { Envase: "Lata", Origen: "Argentina" }],
+  ["CER-003", "Patagonia Amber Lager 410 ml", "Cerveza", 36, 24, 220_000, 390_000, "BARRA2", { Envase: "Botella", Origen: "Argentina" }],
+  ["CER-004", "Schneider Lager 1 L", "Cerveza", 24, 12, 200_000, 350_000, "FREEZER", { Envase: "Botella", Origen: "Argentina" }],
+  ["CER-005", "Imperial Golden 473 ml", "Cerveza", 0, 24, 140_000, 260_000, "FREEZER", { Envase: "Lata", Origen: "Argentina" }],
+  ["CER-006", "Brahma Chopp 473 ml", "Cerveza", 72, 24, 120_000, 230_000, "FREEZER", { Envase: "Lata", Origen: "Brasil" }],
+  ["CER-007", "Ortuzar Lager 473 ml", "Cerveza", 18, 12, 150_000, 270_000, "BARRA2", { Envase: "Lata", Origen: "Argentina" }],
+  ["WKY-001", "Johnnie Walker Black Label 750 ml", "Whisky", 6, 4, 5_200_000, 8_500_000, "BARRA", { Origen: "Escocia", Añejamiento: "12 años" }],
+  ["WKY-002", "Chivas Regal 12 años 750 ml", "Whisky", 3, 4, 5_800_000, 9_200_000, "DEPO", { Origen: "Escocia", Añejamiento: "12 años" }],
+  ["VDK-001", "Absolut Original 700 ml", "Vodka", 9, 6, 2_200_000, 3_800_000, "BARRA", { Origen: "Suecia", Sabor: "Neutro" }],
+  ["GIN-001", "Tanqueray London Dry 700 ml", "Gin", 6, 5, 2_800_000, 4_800_000, "BARRA", { Estilo: "London Dry", Botánicas: "Enebro" }],
+  ["RON-001", "Bacardí Carta Blanca 750 ml", "Ron", 12, 6, 1_900_000, 3_400_000, "BARRA", { Origen: "Puerto Rico", Tipo: "Blanco" }],
+  ["TEQ-001", "José Cuervo Especial 700 ml", "Tequila", 5, 4, 2_600_000, 4_500_000, "DEPO", { Origen: "México", Tipo: "Reposado" }],
+  ["FER-001", "Fernet Branca 750 ml", "Fernet", 24, 12, 1_800_000, 3_200_000, "BARRA", { Origen: "Italia", Presentación: "Botella" }],
+  ["FER-002", "Combo Fernet Branca + Coca-Cola 2,25 L", "Fernet", 16, 8, 2_100_000, 3_700_000, "BARRA", { Origen: "Italia", Presentación: "Combo" }],
+  ["VIN-001", "Trapiche Torrontés 750 ml", "Vino", 18, 6, 450_000, 980_000, "CAVA", { Cepa: "Torrontés", Cosecha: "2024" }],
+  ["VIN-002", "Pietro Marini Malbec 750 ml (Cafayate)", "Vino", 6, 6, 900_000, 1_850_000, "CAVA", { Cepa: "Malbec", Cosecha: "2021" }],
+  ["VIN-003", "RASA Cabernet Sauvignon 750 ml", "Vino", 12, 6, 550_000, 1_150_000, "CAVA", { Cepa: "Cabernet", Cosecha: "2022" }],
+  ["ESP-001", "Chandon Brut 750 ml", "Espumante", 12, 6, 1_200_000, 2_400_000, "CAVA", { Estilo: "Brut", Origen: "Argentina" }],
+  ["MIX-001", "Coca-Cola 2,25 L", "Mixers", 60, 20, 240_000, 450_000, "DEPO", { Tipo: "Gaseosa", Envase: "PET" }],
+  ["MIX-002", "Sprite 1,5 L", "Mixers", 48, 20, 190_000, 350_000, "DEPO", { Tipo: "Gaseosa", Envase: "PET" }],
+  ["MIX-003", "Schweppes Agua Tónica 1,5 L", "Mixers", 36, 20, 210_000, 380_000, "DEPO", { Tipo: "Tónica", Envase: "PET" }],
+  ["MIX-004", "Paso de los Toros Pomelo 1,5 L", "Mixers", 40, 20, 200_000, 370_000, "DEPO", { Tipo: "Gaseosa", Envase: "PET" }],
+  ["MIX-005", "Guaraná Antarctica 350 ml", "Mixers", 72, 24, 130_000, 240_000, "BARRA2", { Tipo: "Gaseosa", Envase: "Lata" }],
+  ["MIX-006", "Sifón de soda 2 L", "Mixers", 18, 8, 250_000, 420_000, "BARRA", { Tipo: "Soda", Envase: "Retornable" }],
+  ["MIX-007", "Red Bull 250 ml", "Mixers", 48, 24, 260_000, 480_000, "BARRA2", { Tipo: "Energizante", Envase: "Lata" }],
+  ["INS-001", "Hielo en bolsa 2 kg", "Insumos de barra", 40, 15, 150_000, 300_000, "DEPO", { Tipo: "Insumo", Unidad: "Bolsa" }],
+  ["INS-002", "Limón (kg)", "Insumos de barra", 12, 10, 120_000, 250_000, "BARRA", { Tipo: "Fresco", Unidad: "Kilogramo" }],
+  ["INS-003", "Azúcar (kg)", "Insumos de barra", 8, 5, 90_000, 180_000, "DEPO", { Tipo: "Insumo", Unidad: "Kilogramo" }],
+  ["INS-004", "Vasos descartables x50", "Insumos de barra", 4, 6, 320_000, 650_000, "DEPO", { Tipo: "Descartable", Unidad: "Pack" }],
 ];
 
 // Deterministic, so the demo looks the same every time it boots. A simple LCG keeps
@@ -143,7 +145,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
       purchase_price_centavos: purchase,
       sale_price_centavos: sale,
       list_price_centavos: sale,
-      // Rounded to the nearest Bs 100 so the negotiated-price dialog shows clean numbers.
+      // Rounded to the nearest $100 so the negotiated-price dialog shows clean numbers.
       minimum_sale_price_centavos: Math.max(10_000, Math.round((sale * 0.85) / 10_000) * 10_000),
       primary_location_id: locationByCode.get(locationCode)?.location_id ?? null,
       attribute_values: Object.entries(attributes).flatMap(([label, value]) => {
@@ -201,7 +203,13 @@ export function createSeedState(now: Date = new Date()): DemoState {
  */
 function seedSales(state: DemoState, now: Date): void {
   const random = seededRandom(20_261_115);
-  const sellable = state.products.filter((product) => product.category_id !== 10);
+  // Counted in units (beer, mixers) versus by the bottle (spirits, wine). Resolved by
+  // name so adding or reordering a category never silently changes the seeded history.
+  const unitCategories = new Set(
+    state.categories.filter((category) => category.name === "Cerveza" || category.name === "Mixers").map((category) => category.category_id),
+  );
+  const supplyCategories = new Set(state.categories.filter((category) => category.name === "Insumos de barra").map((category) => category.category_id));
+  const sellable = state.products.filter((product) => !supplyCategories.has(product.category_id));
   const cashMethods: Array<"cash" | "qr"> = ["cash", "qr", "qr", "cash"];
 
   for (let dayOffset = HISTORY_DAYS; dayOffset >= 0; dayOffset -= 1) {
@@ -222,7 +230,7 @@ function seedSales(state: DemoState, now: Date): void {
         if (used.has(product.product_id)) continue;
         used.add(product.product_id);
         // Beer and mixers move in units; spirits and wine by the bottle.
-        const quantity = product.category_id === 6 || product.category_id === 9 ? 2 + Math.floor(random() * 6) : 1;
+        const quantity = unitCategories.has(product.category_id) ? 2 + Math.floor(random() * 6) : 1;
         lines.push({
           sale_line_id: state.next_sale_line_id++,
           product_id: product.product_id,
